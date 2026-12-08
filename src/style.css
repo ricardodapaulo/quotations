@@ -397,7 +397,7 @@ button { font: inherit; color: inherit; }
   position: relative;
 }
 
-/* Dotted white line (60% opacity) joining the selected words and excerpts, and, once all
+/* Thin, solid white line (60% opacity) joining the selected words and excerpts, and, once all
  * 25 citations are in, the last one to the Create Book button.
  * It sits under the list (z-index 0 vs 1), so it always runs behind the text.
  * Its height is set by app.js to the full scroll height. */
@@ -415,10 +415,9 @@ button { font: inherit; color: inherit; }
   fill: none;
   stroke: var(--white);
   stroke-opacity: 0.6; /* 60% */
-  stroke-width: 2;
+  stroke-width: 1; /* half the 2px underline of the chosen words */
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-dasharray: 0 8; /* round dots, 8px apart */
 }
 
 .trail {
@@ -649,13 +648,11 @@ button { font: inherit; color: inherit; }
   padding-top: 3mm;
 }
 .page-note { margin: 0; flex: 1; font-family: var(--condensed); font-weight: 300; font-size: 7.5pt; line-height: 1.4; }
-.page-number { margin: 0 0 0 auto; font-size: 8pt; }
 
 /* References */
 .page-references h2 { margin: 0 0 8mm; font-weight: 600; font-size: 14pt; }
 .references-list { list-style: none; margin: 0; padding: 0; font-weight: 300; font-size: 8.5pt; line-height: 1.45; }
 .references-list li { margin-bottom: 3mm; padding-left: 1.5em; text-indent: -1.5em; }
-.page-references .page-footer { margin-top: auto; border-top: none; }
 
 /* ---------- About: right side panel (Roboto only) ----------
  * Opened and closed by the quotation-mark icon, which stays above it.

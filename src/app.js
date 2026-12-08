@@ -543,11 +543,12 @@
     var last = n >= TOTAL;
     var text = textWithKeywords(q, !last);
     // Last citation: no more choices, but the word or excerpt that connects it to the previous
-    // one is highlighted and underlined, and the line runs through it on to Create Book
+    // one is underlined (no effect: only Create Book has it), and the line runs through it on to
+    // Create Book
     if (last) {
       var k = connectingKeyword(q, entry.k);
       text.querySelectorAll('.keyword').forEach(function (c) {
-        if (c.getAttribute('data-k') === k) c.classList.add('chosen', 'shimmering');
+        if (c.getAttribute('data-k') === k) c.classList.add('chosen');
       });
     }
 
@@ -580,8 +581,10 @@
   var trailPoints = [];
 
   /**
-   * Draws a straight dotted line through the centre of every chosen word or excerpt, in the
-   * order in which they were selected. When the last of the 25 citations has been selected, it
+   * Draws a thin, solid straight line through every chosen word or excerpt, from the first
+   * citation on, in the order in which they were selected, always touching the middle of its
+   * (first) word: see anchorRect.
+   * When the last of the 25 citations has been selected, it
    * also runs from the last one to the Create Book button, so the reader is led there.
    * The SVG lives inside the scrolling area, behind the list, so the line scrolls together with
    * the text and always runs behind it. Points are in the coordinates of the scrolled content.
@@ -593,11 +596,31 @@
     var scrollTop = scroller.scrollTop;
     // Not yet inside a citation that is still arriving (it is moving)
     trailPoints = [].map.call($('trail').querySelectorAll('.entry:not(.arriving) .keyword.chosen'), function (c) {
-      var r = c.getBoundingClientRect();
+      var r = anchorRect(c);
       return { x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top + scrollTop };
     });
     $('trail-lines').style.height = scroller.scrollHeight + 'px';
     updateLine();
+  }
+
+  /**
+   * Where the line touches a word or excerpt: the middle of its first word. An excerpt can wrap
+   * over several lines, and the centre of its whole box may then fall between lines or on other
+   * words; the first word is always on the text itself.
+   */
+  function anchorRect(c) {
+    var node = c.firstChild;
+    if (node && node.nodeType === 3) {
+      var m = /[^\s“”"‘’'«»(),.;:!?]+/.exec(node.data);
+      if (m) {
+        var range = document.createRange();
+        range.setStart(node, m.index);
+        range.setEnd(node, m.index + m[0].length);
+        var rects = range.getClientRects();
+        if (rects.length && rects[0].width > 0) return rects[0];
+      }
+    }
+    return c.getBoundingClientRect();
   }
 
   /**
@@ -636,7 +659,6 @@
   function buildBook(container) {
     container.textContent = '';
     if (book.length === 0) return;
-    var page = 2;
 
     // Page 1, cover: the title only, on black
     container.appendChild(el('section', { class: 'page cover' }, el('p', { class: 'cover-title', text: 'Untitled' })));
@@ -652,26 +674,20 @@
 
     // One citation per page
     book.forEach(function (e, i) {
-      page++;
       var q = engine.quote(e.id);
       container.appendChild(
         el('section', { class: 'page page-quotation' }, [
           el('blockquote', { class: 'page-text' }, el('p', { text: q.text })),
-          el('footer', { class: 'page-footer' }, [
-            el('p', { class: 'page-note' }, noteFor(book, i)),
-            el('p', { class: 'page-number', text: String(page) })
-          ])
+          el('footer', { class: 'page-footer' }, el('p', { class: 'page-note' }, noteFor(book, i)))
         ])
       );
     });
 
     // Bibliography of the sources used in this book
-    page++;
     container.appendChild(
       el('section', { class: 'page page-references' }, [
         el('h2', { text: 'Bibliography' }),
-        el('ul', { class: 'references-list' }, bibliography(bookQuotes(book))),
-        el('footer', { class: 'page-footer' }, el('p', { class: 'page-number', text: String(page) }))
+        el('ul', { class: 'references-list' }, bibliography(bookQuotes(book)))
       ])
     );
   }
@@ -770,6 +786,9 @@
   $('trail').addEventListener('click', onKeywordChoice);
   $('trail').addEventListener('keydown', onKeywordChoice);
   $('trail-scroll').addEventListener('scroll', followScroll, { passive: true });
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    drawTrailLine();
+  }).observe($('trail'));
   window.addEventListener('resize', function () {
     adjustSpacing();
     drawTrailLine();
