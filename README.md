@@ -1,99 +1,108 @@
-# [Un]Titled — livro de citações
+# [Un]Titled — a book of citations
 
-Aplicação web onde cada leitor compõe o seu próprio livro de citações sobre inteligência artificial e prática criativa, escolhendo palavras-chave. No fim, o livro pode ser impresso em A5.
+*Perspectives on Artificial Intelligence and Creative Practice*
 
-## Como correr
+A web application in which each reader composes their own book of citations on artificial intelligence and creative practice by choosing keywords. Once all 25 citations have been selected, the book can be previewed and printed in A5.
 
-Abre o `index.html` no browser (duplo clique). Não é preciso servidor nem instalar nada.
+## How to run
 
-A app também funciona no GitHub Pages: publica a pasta tal como está.
+Open `index.html` in a browser (double-click). No server or installation is needed.
 
-## Estrutura
+The app also works on GitHub Pages: publish the folder as it is.
+
+## Structure
 
 ```
-untitled_web.md        fonte única: citações, palavras-chave, traduções, justificações, notas
-scripts/parse.py       converte o markdown em data/ e valida os dados
-data/citacoes.json     dados gerados (não editar à mão)
-data/citacoes.js       os mesmos dados, para a app abrir sem servidor
-src/motor.js           a lógica (sem DOM; testável em Node)
-src/app.js             a interface
-src/style.css          estilos de ecrã e de impressão A5
-assets/fundo.png       imagem de fundo (com overlay preto a 50% no CSS)
-tests/motor.test.js    testes do motor
+untitled_web.md        single source: citations, keywords, translations, justifications, notes (in Portuguese)
+scripts/parse.py       converts the markdown into data/ and validates the data
+data/quotations.json   generated data (do not edit by hand)
+data/quotations.js     the same data, so the app opens without a server
+src/engine.js          the selection logic (no DOM; testable in Node)
+src/app.js             the interface
+src/style.css          screen and A5 print styles
+assets/background.png  background image (50% black overlay in the CSS)
+assets/print-clouds.png  clouds image for the printed book (watermark)
+tests/engine.test.js   engine tests
 index.html
 ```
 
 ## Design
 
-Segue os ecrãs do Figma (frame 1440 × 820). A interface e as citações estão em inglês (texto original).
+Follows the Figma screens (1440 × 820 frame). The interface and the citations are in English (original text).
 
-- Fontes: Roboto em toda a interface; Roboto Condensed nas notas (referência de cada citação); Cormorant Garamond Italic só no texto das citações.
-- Nome do site: Roboto SemiBold 36/44, sem espaçamento entre letras, igual em desktop e mobile.
-- Leitura: as citações escolhidas ficam num scroll vertical sem dissolve (o texto passa por trás da barra do topo, que não tem fundo); as setas ↑ ↓ (a partir da 2.ª citação) navegam entre elas.
-- As palavras-chave para a citação seguinte são clicáveis no próprio texto da citação (sem botões).
-- "Create Book" só aparece a partir da 5.ª citação. Abre o preview do livro (páginas A5, modelo provisório); "Print" imprime ou guarda em PDF.
-- O ícone das aspas abre o About: resumo do projeto e referências bibliográficas.
+- Fonts: Roboto across the interface; Roboto Condensed for the notes (each citation's reference); Cormorant Garamond Italic only for the text of the citations.
+- Site name: Roboto SemiBold 36/44, no letter spacing, the same on desktop and mobile.
+- Bottom bar (Roboto Medium 22/30): the subtitle "Perspectives on Artificial Intelligence and Creative Practice" on the left and "Create Book" on the right.
+- "Create Book" appears with the first citation, disabled (40% opacity) until the 25th; it then becomes active (80% opacity, with the keywords' shimmer effect) and opens the book preview. "Print" prints it or saves it as PDF; the back arrow returns to the citations.
+- The printed book (A5): a black cover with the title only; a second page with the site's background image and the subtitle in three lines (Perspectives On / Artificial Intelligence And / Creative Practice); then one citation per page and the bibliography, with the clouds image as a 20% watermark behind the text. No date is printed.
+- Notes and bibliography follow the Chicago Manual of Style (notes and bibliography): notes are numbered in reading order; the first citation of a source carries the full note, later ones the shortened note; the bibliography lists the sources used, alphabetically.
+- Background: the image zooms in and out slowly (100% ↔ 115%) and blurs progressively as it zooms in, sharpening again as it zooms out. Turned off when the system asks for reduced motion.
+- Reading: the chosen citations stack in a vertical scroll without fades (the text passes behind the top and bottom bars, which have no background).
+- The keywords for the next citation are clickable within the text of the citation itself (no buttons). Selected words and excerpts stay underlined, and a white dotted line (60% opacity) joins their centres in the order they were selected and, once the 25th citation has been selected, runs from the last one to the Create Book button, always behind the text.
+- The quotation-mark icon opens and closes the About side panel (right side, full height): project summary and bibliography. Escape or a click outside the panel also closes it.
 
-As fontes vêm do Google Fonts (é preciso ligação à internet; sem ela o browser usa fontes de substituição).
+The fonts come from Google Fonts (an internet connection is needed; without it the browser uses fallback fonts).
 
-## Testes
+## Tests
 
-Precisa de Node.js 18 ou mais recente:
+Requires Node.js 18 or later:
 
 ```
 node --test tests/
 ```
 
-## A lógica
+## The logic
 
-A única regra é a probabilidade, calculada só com as palavras-chave. Autor, capítulo e ordem das citações não entram em nenhum cálculo.
+The only rule is probability, computed from the keywords alone. Author, chapter and the order of the citations never enter any calculation.
 
-Cada citação tem 3 palavras-chave por ordem de importância, com pesos 1.0 (1.ª), 0.8 (2.ª) e 0.6 (3.ª). `W(k, q)` é o peso da palavra `k` na citação `q` (0 se não a tiver).
+Each citation has 3 keywords in order of importance, with weights 1.0 (1st), 0.8 (2nd) and 0.6 (3rd). `W(k, q)` is the weight of keyword `k` in citation `q` (0 if it does not have it).
 
-1. **Probabilidade.** Quando o leitor escolhe a palavra `k`, as candidatas são as citações ainda por ler que têm `k`:
-   `P(q | k) = W(k, q) ÷ Σ W(k, ·)` sobre essas candidatas.
-2. **Escolha.** Mostra-se a citação com a probabilidade mais alta.
-3. **Empate.** Ganha a que partilha mais palavras com as citações já lidas (a memória do leitor; as mais recentes contam mais):
-   `mem(q) = Σ_r 0.6^r · Σ_x W(x, H[r]) · W(x, q)`, com `r = 0` a última citação lida.
-   Se o empate continuar, sorteio.
-4. **Sem saída.** Se já não houver citações por ler com `k`, usam-se as palavras que costumam aparecer junto com `k`:
-   `S(k, x) = Σ_q W(k, q) · W(x, q)` e `base(q) = Σ_x W(x, q) · S(k, x)`; depois `P(q) = base(q) ÷ Σ base`.
-5. Nenhuma citação se repete no mesmo livro.
+1. **Probability.** When the reader chooses keyword `k`, the candidates are the unread citations that have `k`:
+   `P(q | k) = W(k, q) ÷ Σ W(k, ·)` over those candidates.
+2. **Choice.** The citation with the highest probability is shown.
+3. **Tie.** The one that shares most keywords with the citations already read wins (the reader's memory; the most recent count more):
+   `mem(q) = Σ_r 0.6^r · Σ_x W(x, H[r]) · W(x, q)`, with `r = 0` the last citation read.
+   If the tie persists, a random draw.
+4. **Dead end.** If no unread citation has `k`, the keywords that usually appear alongside `k` are used:
+   `S(k, x) = Σ_q W(k, q) · W(x, q)` and `base(q) = Σ_x W(x, q) · S(k, x)`; then `P(q) = base(q) ÷ Σ base`.
+5. No citation repeats within the same book.
 
-### Exemplo
+### Example
 
-Livro vazio, o leitor escolhe **Labour**. Há 5 citações com Labour:
+Empty book, the reader chooses **Labour**. There are 5 citations with Labour:
 
-| Citação | Lugar de Labour | W | P |
+| Citation | Place of Labour | W | P |
 |---|---|---|---|
-| Q21 | 1.º | 1.0 | 1.0 ÷ 3.8 = 26,3% |
-| Q05 | 2.º | 0.8 | 0.8 ÷ 3.8 = 21,1% |
-| Q20 | 2.º | 0.8 | 0.8 ÷ 3.8 = 21,1% |
-| Q04 | 3.º | 0.6 | 0.6 ÷ 3.8 = 15,8% |
-| Q16 | 3.º | 0.6 | 0.6 ÷ 3.8 = 15,8% |
+| Q21 | 1st | 1.0 | 1.0 ÷ 3.8 = 26.3% |
+| Q05 | 2nd | 0.8 | 0.8 ÷ 3.8 = 21.1% |
+| Q20 | 2nd | 0.8 | 0.8 ÷ 3.8 = 21.1% |
+| Q04 | 3rd | 0.6 | 0.6 ÷ 3.8 = 15.8% |
+| Q16 | 3rd | 0.6 | 0.6 ÷ 3.8 = 15.8% |
 
-Soma dos pesos: 1.0 + 0.8 + 0.8 + 0.6 + 0.6 = 3.8. Aparece a **Q21**.
+Sum of weights: 1.0 + 0.8 + 0.8 + 0.6 + 0.6 = 3.8. **Q21** is shown.
 
-O leitor escolhe depois **Data** (aparece a Q04: Data, Bias, Labour) e a seguir **Agency**. Três citações têm Agency em 1.º lugar (Q13, Q15, Q24), todas com P = 1.0 ÷ 4.2 = 23,8%. O empate desfaz-se pela memória, com H = [Q21, Q04]:
+The reader then chooses **Data** (Q04 appears: Data, Bias, Labour) and next **Agency**. Three citations have Agency in 1st place (Q13, Q15, Q24), all with P = 1.0 ÷ 4.2 = 23.8%. The tie is broken by memory, with H = [Q21, Q04]:
 
-- Q13 (Agency, Data, Craft) partilha **Data** com Q04 (r = 0): 1.0 × 0.8 = 0.8; e com Q21 (r = 1): 0.6 × (0.8 × 0.8) = 0.384. mem = 1.184.
-- Q15 e Q24 não partilham palavras com o livro: mem = 0.
+- Q13 (Agency, Data, Craft) shares **Data** with Q04 (r = 0): 1.0 × 0.8 = 0.8; and with Q21 (r = 1): 0.6 × (0.8 × 0.8) = 0.384. mem = 1.184.
+- Q15 and Q24 share no keywords with the book: mem = 0.
 
-Aparece a **Q13**.
+**Q13** is shown.
 
-## Alterar citações ou palavras-chave
+## Changing citations or keywords
 
-1. Edita o `untitled_web.md` (cópia de `Untitled_web_InDesign.md`), mantendo o formato de cada citação: `### Qnn — Autor, Ano`, blocos `::: palavras-chave`, `::: traducao`, `::: nota` e o texto original em linhas começadas por `> `. No texto original, marca o trecho de cada palavra-chave:
-   - `<u>**palavra**</u>` quando a palavra aparece no texto;
-   - `<u>excerto</u>` quando não aparece (o excerto onde o conceito se identifica).
+1. Edit `untitled_web.md`, keeping the format of each citation: `### Qnn — Author, Year`, the `::: palavras-chave`, `::: traducao` and `::: nota` blocks, and the original text on lines starting with `> `. In the original text, mark the span of each keyword:
+   - `<u>**word**</u>` when the word appears in the text;
+   - `<u>excerpt</u>` when it does not (the excerpt where the concept can be identified).
 
-   Por baixo, uma linha por palavra-chave:
-   - `- Palavra — no texto: <u>**“palavra”**</u> / <u>**«palavra PT»**</u>`;
-   - `- Palavra — não aparece no texto; identificável em: <u>“excerto EN”</u> / <u>«excerto PT»</u>`.
-2. Corre `python3 scripts/parse.py`.
+   Below it, one line per keyword:
+   - `- Keyword — no texto: <u>**“word”**</u> / <u>**«PT word»**</u>`;
+   - `- Keyword — não aparece no texto; identificável em: <u>“EN excerpt”</u> / <u>«PT excerpt»</u>`.
 
-Na leitura, cada palavra-chave é clicável no próprio texto da citação, exatamente no trecho marcado. O script guarda essas posições (`start`, `end`) e valida que cada palavra-chave tem o seu trecho marcado e que não há trechos marcados a mais.
+   Each citation also has three note blocks (Chicago style; `*…*` for italics): `::: nota` (full note with page), `::: nota-curta` (shortened note) and `::: bibliografia` (bibliography entry for the source).
+2. Run `python3 scripts/parse.py`.
 
-O script valida os dados e não escreve nada se encontrar um erro: 25 citações; 3 palavras-chave por citação com pesos 1.0, 0.8, 0.6; 24 palavras diferentes; cada palavra em pelo menos 2 citações; cada palavra ou excerto marcado no texto original em inglês.
+When reading, each keyword is clickable within the text of the citation, exactly on the marked span. The script stores those positions (`start`, `end`) and checks that every keyword has its marked span and that there are no extra marked spans.
 
-Se mudares o número de citações ou de palavras, ajusta as constantes no início de `scripts/parse.py` e os valores esperados nos testes.
+The script validates the data and writes nothing if it finds an error: 25 citations; 3 keywords per citation with weights 1.0, 0.8, 0.6; 24 distinct keywords; each keyword in at least 2 citations; each keyword or excerpt marked in the original English text.
+
+If you change the number of citations or keywords, adjust the constants at the top of `scripts/parse.py` and the expected values in the tests.

@@ -1,32 +1,29 @@
-/* Untitled — estilos de ecrã e de impressão (A5)
- * Medidas tiradas do design no Figma (frame de 1440 × 820).
- * Fontes: Roboto em toda a interface; Roboto Condensed nas notas;
- * Cormorant Garamond Italic só no texto das citações. */
+/* Untitled — screen and print (A5) styles
+ * Measurements taken from the Figma design (1440 × 820 frame).
+ * Fonts: Roboto across the interface; Roboto Condensed for the notes;
+ * Cormorant Garamond Italic only for the text of the citations. */
 
 :root {
-  --branco: #fff;
-  --claro: rgba(255, 255, 255, 0.8);   /* título, ícones, contornos */
-  --suave: rgba(255, 255, 255, 0.6);
-  --linha: rgba(255, 255, 255, 0.25);
-  --pilula-cheia: #d9d9d9;              /* botão principal */
-  --pilula-texto: #2b2b2b;
+  --white: #fff;
+  --white-80: rgba(255, 255, 255, 0.8);  /* title, icons, outlines */
+  --white-40: rgba(255, 255, 255, 0.4);  /* bottom bar subtitle, disabled Create Book */
+  --line: rgba(255, 255, 255, 0.25);
+  --pill-fill: #d9d9d9;                  /* primary button */
+  --pill-text: #2b2b2b;
   --overlay: rgba(0, 0, 0, 0.5);
 
   --roboto: "Roboto", "Helvetica Neue", Arial, sans-serif;
-  --condensada: "Roboto Condensed", "Arial Narrow", "Roboto", sans-serif;
+  --condensed: "Roboto Condensed", "Arial Narrow", "Roboto", sans-serif;
   --serif: "Cormorant Garamond", "Cormorant", Garamond, Georgia, serif;
 
-  --margem: 40px;
-  --largura-texto: 600px;   /* texto inicial e palavras */
-  --largura-citacao: 740px;
-  /* Scroll sem dissolve: o texto passa por trás da barra do topo (sem fundo).
-   * Estes valores só definem onde o conteúdo começa e acaba quando não há scroll. */
-  --topo: 57px;             /* altura da barra do topo */
-  --fade-fim: 160px;        /* espaço livre no topo (abaixo do título) */
-  --fade-baixo: 120px;      /* espaço livre no fundo */
-  --seta-largura: 32px;
-  --seta-altura: 140px;     /* altura de cada seta */
-  --setas-distancia: 64px;  /* entre a coluna das citações e as setas */
+  --margin: 40px;
+  --quote-width: 740px;
+  /* Scrolling without fades: the text passes behind the top and bottom bars (no background).
+   * These values only set where the content starts and ends when there is no scroll. */
+  --topbar-height: 57px;    /* height of the top bar */
+  --bottombar-height: 72px; /* height of the bottom bar (Figma) */
+  --safe-top: 160px;        /* free space at the top (below the title) */
+  --safe-bottom: 120px;     /* free space at the bottom (above the bottom bar) */
 }
 
 * { box-sizing: border-box; }
@@ -37,8 +34,8 @@ html { background: #1b1c1d; }
 
 body {
   margin: 0;
-  overflow: hidden; /* cada ecrã tem o seu próprio scroll */
-  color: var(--branco);
+  overflow: hidden; /* each screen has its own scroll */
+  color: var(--white);
   font-family: var(--roboto);
   font-size: 16px;
   line-height: 24px;
@@ -47,28 +44,30 @@ body {
   background: #1b1c1d;
 }
 
-/* Imagem de fundo com movimento: só zoom, ténue mas percetível (100% ↔ 110%),
- * num vai e vem lento de 30 s em cada sentido. */
-.fundo {
+/* Moving background image: a visible zoom (100% ↔ 115%) with a blur that follows it
+ * (sharp when zoomed out, blurred when zoomed in), in a slow, continuous back-and-forth of
+ * 18 s each way. At full zoom the blurred edges sit outside the screen, so no dark rim shows.
+ * The 50% overlay above keeps the text readable throughout. */
+.background {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: url("../assets/fundo.png") center / cover no-repeat;
-  animation: respirar 30s ease-in-out infinite alternate;
-  will-change: transform;
+  background: url("../assets/background.png") center / cover no-repeat;
+  animation: breathe 18s ease-in-out infinite alternate;
+  will-change: transform, filter;
   pointer-events: none;
 }
 
-@keyframes respirar {
-  from { transform: scale(1); }
-  to   { transform: scale(1.1); }
+@keyframes breathe {
+  from { transform: scale(1);   filter: blur(0); }
+  to   { transform: scale(1.15); filter: blur(5px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fundo { animation: none; }
+  .background { animation: none; }
 }
 
-/* Overlay de 50% entre a imagem de fundo e o conteúdo */
+/* 50% overlay between the background image and the content */
 body::before {
   content: "";
   position: fixed;
@@ -96,9 +95,9 @@ main {
 
 button { font: inherit; color: inherit; }
 
-:focus-visible { outline: 1px solid var(--branco); outline-offset: 3px; }
+:focus-visible { outline: 1px solid var(--white); outline-offset: 3px; }
 
-.visualmente-escondido {
+.visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -107,33 +106,34 @@ button { font: inherit; color: inherit; }
   white-space: nowrap;
 }
 
-/* ---------- Cabeçalho ---------- */
+/* ---------- Top bar ----------
+ * Stacking inside #app: top bar (6) > About overlay (5) > bottom bar (3) > content */
 
-.topo {
+.topbar {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  z-index: 3;
-  pointer-events: none; /* sem fundo: o scroll passa por baixo */
+  z-index: 6;
+  pointer-events: none; /* no background: the scroll passes underneath */
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 13px var(--margem) 0;
+  padding: 13px var(--margin) 0;
 }
 
-/* Igual em desktop e mobile */
-.marca {
+/* Same on desktop and mobile */
+.brand {
   margin: 0;
   font-family: var(--roboto);
   font-weight: 600;
   font-size: 36px;
   line-height: 44px;
   letter-spacing: 0;
-  color: var(--claro);
+  color: var(--white-80);
 }
 
-.botao-sobre {
+.about-button {
   pointer-events: auto;
   display: block;
   width: 34px;
@@ -141,129 +141,169 @@ button { font: inherit; color: inherit; }
   padding: 0;
   border: 0;
   background: none;
-  color: var(--claro);
+  color: var(--white-80);
   cursor: pointer;
   transition: color 0.15s;
 }
-.botao-sobre svg { display: block; }
-.botao-sobre:hover { color: var(--branco); }
+.about-button svg { display: block; }
+.about-button:hover,
+.about-button[aria-expanded="true"] { color: var(--white); }
 
-/* ---------- Ecrãs e scroll com dissolve ---------- */
+/* ---------- Bottom bar (Figma): subtitle on the left, Create Book on the right ---------- */
 
-.ecra {
+.bottombar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  min-height: var(--bottombar-height);
+  pointer-events: none; /* no background: the scroll passes underneath */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 0 var(--margin);
+  font-family: var(--roboto);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 30px;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--white-40);
+}
+
+.create-book {
+  pointer-events: auto;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  white-space: nowrap;
+  color: var(--white);
+  opacity: 0.8; /* active: 80% */
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+.create-book:hover:not(:disabled) { opacity: 1; }
+/* Disabled until every citation has been selected: 40% */
+.create-book:disabled { opacity: 0.4; cursor: default; }
+/* Enabled: the same shimmer as the keywords (gradient running through the text) */
+.create-book.shimmering {
+  background: linear-gradient(135deg, #ffffff, #5e5e5e, #ffffff);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: shimmer 10s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .create-book.shimmering { animation: none; }
+}
+
+/* ---------- Screens and scrolling ---------- */
+
+.screen {
   flex: 1;
   min-height: 0;
   width: 100%;
 }
 
-.rolagem {
+.scroll {
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-  /* Sem dissolve: o texto passa por trás do título a 100%, a barra do topo não tem fundo */
+  /* No fade: the text passes behind the title at 100%; the top bar has no background */
 }
 
-.miolo {
-  margin: 0 auto;
-  padding-left: var(--margem);
-  padding-right: var(--margem);
-}
+/* ---------- Buttons (pills) ---------- */
 
-/* ---------- Palavras e botões (pílulas) ---------- */
-
-.palavras {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-}
-
-.palavra,
-.botao {
+.pill {
   font-family: var(--roboto);
   font-weight: 300;
   font-size: 16px;
   line-height: 24px;
   padding: 4px 14px;
-  border: 1px solid var(--claro);
+  border: 1px solid var(--white-80);
   border-radius: 999px;
   background: transparent;
-  color: var(--claro);
+  color: var(--white-80);
   cursor: pointer;
   transition: background 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s;
 }
-.palavra:hover:not(:disabled),
-.botao:hover:not(:disabled) {
-  background: var(--claro);
+.pill:hover:not(:disabled) {
+  background: var(--white-80);
   border-color: transparent;
-  color: var(--pilula-texto);
+  color: var(--pill-text);
 }
-.botao:disabled { opacity: 0.35; cursor: default; }
+.pill:disabled { opacity: 0.35; cursor: default; }
 
-/* Citações anteriores: palavras inativas, a escolhida fica marcada */
-.palavra:disabled { cursor: default; opacity: 0.4; }
-.palavra.escolhida { opacity: 1; background: var(--claro); border-color: transparent; color: var(--pilula-texto); }
-
-.botao-principal {
+.pill-primary {
   font-weight: 400;
-  background: var(--pilula-cheia);
-  border-color: var(--pilula-cheia);
-  color: var(--pilula-texto);
+  background: var(--pill-fill);
+  border-color: var(--pill-fill);
+  color: var(--pill-text);
 }
-.botao-principal:hover:not(:disabled) { background: var(--branco); border-color: var(--branco); }
+.pill-primary:hover:not(:disabled) { background: var(--white); border-color: var(--white); }
 
-/* ---------- Início ---------- */
+/* ---------- Start ---------- */
 
-/* Intro: texto escrito à máquina e "Explore", centrados na vertical (fora dos dissolves) */
+/* Intro: typed text and "Explore", centred vertically */
 .intro {
   box-sizing: border-box;
   min-height: 100%;
-  max-width: calc(var(--largura-citacao) + 2 * var(--margem));
+  max-width: calc(var(--quote-width) + 2 * var(--margin));
   margin: 0 auto;
-  padding: var(--fade-fim) var(--margem) var(--fade-baixo);
+  padding: var(--safe-top) var(--margin) var(--safe-bottom);
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: flex-start;
   transition: opacity 0.6s ease;
 }
-.intro.a-sair { opacity: 0; }
+.intro.leaving { opacity: 0; }
 
-/* Roboto Regular 24/32, branco a 80% (igual em computador e telemóvel) */
-.instrucao {
+/* Roboto Regular 24/32, white at 80% (same on desktop and phone) */
+.instructions {
   margin: 0;
   font-weight: 400;
   font-size: 24px;
   line-height: 32px;
-  color: var(--claro);
+  color: var(--white-80);
 }
-/* O resto do texto ocupa já o seu lugar (invisível): as linhas não saltam enquanto se escreve */
-.por-escrever { visibility: hidden; }
+/* The rest of the text already takes its place (invisible): lines do not jump while typing */
+.untyped { visibility: hidden; }
 
-/* Cursor da máquina de escrever: não ocupa espaço nem parte palavras */
-.cursor-maquina { position: relative; }
-.cursor-maquina::after {
+/* Typewriter cursor: takes no space and does not split words */
+.typing-cursor { position: relative; }
+.typing-cursor::after {
   content: "";
   position: absolute;
   left: 1px;
   top: 0.12em;
   width: 2px;
   height: 0.9em;
-  background: var(--claro);
-  animation: piscar 1s steps(1) infinite;
+  background: var(--white-80);
+  animation: blink 1s steps(1) infinite;
 }
-.cursor-maquina.apagado::after { opacity: 0; animation: none; transition: opacity 0.6s; }
-@keyframes piscar { 50% { opacity: 0; } }
+.typing-cursor.faded::after { opacity: 0; animation: none; transition: opacity 0.6s; }
+@keyframes blink { 50% { opacity: 0; } }
 
-/* Palavras do início e "Explore": fonte e tamanho das citações, com o efeito das palavras-chave */
-.comecar,
-.palavra-solta {
+/* Start words and "Explore": the citations' font and size, with the keyword effect */
+.explore,
+.scattered-word {
   -webkit-appearance: none;
   appearance: none;
   margin: 0;
   border: 0;
-  /* Folga à volta das letras: o efeito (background-clip: text) só pinta dentro da caixa,
-   * e as hastes e pernas da Cormorant (f, p, y) passam da altura de linha */
+  /* Padding around the letters: the effect (background-clip: text) only paints inside the box,
+   * and Cormorant's ascenders and descenders (f, p, y) go beyond the line height */
   padding: 0.22em 0.15em;
   font-family: var(--serif);
   font-style: italic;
@@ -273,233 +313,236 @@ button { font: inherit; color: inherit; }
   white-space: nowrap;
   cursor: pointer;
 }
-.comecar:hover,
-.comecar:focus-visible,
-.palavra-solta:hover,
-.palavra-solta:focus-visible {
-  /* Hover: só um sublinhado (com cor própria: o texto em si é transparente por causa do efeito) */
+.explore:hover,
+.explore:focus-visible,
+.scattered-word:hover,
+.scattered-word:focus-visible {
+  /* Hover: just an underline (with its own colour: the text itself is transparent because of the effect) */
   text-decoration: underline;
-  text-decoration-color: var(--branco);
+  text-decoration-color: var(--white);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
-.comecar:focus-visible,
-.palavra-solta:focus-visible { outline: 1px solid var(--claro); outline-offset: 4px; }
+.explore:focus-visible,
+.scattered-word:focus-visible { outline: 1px solid var(--white-80); outline-offset: 4px; }
 
-/* .chave.x: mais específico do que .chave (definido mais abaixo), para manter estas transições */
-.chave.comecar {
+/* .keyword.x: more specific than .keyword (defined further down), to keep these transitions */
+.keyword.explore {
   margin-top: calc(96px - 0.22em);
-  align-self: center; /* centrado no ecrã, por baixo do texto */
+  align-self: center; /* centred on screen, below the text */
   opacity: 0;
   visibility: hidden;
-  transition: opacity 1.2s ease, visibility 0s linear 1.2s, --cinza 3s ease-in-out,
+  transition: opacity 1.2s ease, visibility 0s linear 1.2s, --shimmer-grey 3s ease-in-out,
     -webkit-text-fill-color 0.5s ease, color 0.5s ease;
 }
-.chave.comecar.visivel {
+.keyword.explore.visible {
   opacity: 1;
   visibility: visible;
-  transition: opacity 1.2s ease, visibility 0s, --cinza 3s ease-in-out,
+  transition: opacity 1.2s ease, visibility 0s, --shimmer-grey 3s ease-in-out,
     -webkit-text-fill-color 0.5s ease, color 0.5s ease;
 }
 
-/* Palavras espalhadas pelo ecrã (posições calculadas por app.js) */
-.palavras-soltas {
+/* Words scattered across the screen (positions computed by app.js) */
+.scattered-words {
   position: relative;
   width: 100%;
 }
-.chave.palavra-solta {
+.keyword.scattered-word {
   position: absolute;
   opacity: 1;
-  transition: --cinza 3s ease-in-out, -webkit-text-fill-color 0.5s ease, color 0.5s ease,
-    opacity 1s ease var(--atraso, 0s);
+  transition: --shimmer-grey 3s ease-in-out, -webkit-text-fill-color 0.5s ease, color 0.5s ease,
+    opacity 1s ease var(--delay, 0s);
 }
-.palavra-solta.por-entrar { opacity: 0; }
+.scattered-word.entering { opacity: 0; }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor-maquina::after { animation: none; }
+  .typing-cursor::after { animation: none; }
 }
 
-/* ---------- Leitura ---------- */
+/* ---------- Reading ---------- */
 
-.ecra-leitura {
+.reading-screen {
   position: relative;
   display: flex;
 }
 
-.percurso {
+/* Dotted white line (60% opacity) joining the selected words and excerpts, and, once all
+ * 25 citations are in, the last one to the Create Book button.
+ * It sits under the scrolling list (z-index 0 vs 1), so it always runs behind the text. */
+.trail-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.trail-line {
+  fill: none;
+  stroke: var(--white);
+  stroke-opacity: 0.6; /* 60% */
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 0 8; /* round dots, 8px apart */
+}
+
+.trail {
   flex: 1;
-  position: relative; /* offsetTop das entradas é medido aqui */
+  position: relative; /* entries' offsetTop is measured here */
+  z-index: 1;
   margin: 0;
-  padding: 0; /* espaço em cima e em baixo calculado por app.js (ajustarEspacos) */
+  padding: 0; /* top and bottom space computed by app.js (adjustSpacing) */
   list-style: none;
 }
 
-.entrada { padding: 0 var(--margem); }
-.entrada + .entrada { margin-top: 120px; }
-.entrada:focus { outline: none; }
-.entrada.nova .miolo-leitura { animation: aparecer 0.6s ease both; }
+.entry { padding: 0 var(--margin); }
+.entry + .entry { margin-top: 120px; }
+.entry:focus { outline: none; }
+.entry.new .entry-body { animation: appear 0.6s ease both; }
 
-.miolo-leitura {
-  max-width: var(--largura-citacao);
-  margin: 0 auto; /* bloco centrado no ecrã */
+.entry-body {
+  max-width: var(--quote-width);
+  margin: 0 auto; /* block centred on screen */
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .entrada.nova .miolo-leitura { animation: none; }
+  .entry.new .entry-body { animation: none; }
 }
 
-@keyframes aparecer {
+@keyframes appear {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: none; }
 }
 
-.citacao { margin: 0; }
-.citacao p {
+.quotation { margin: 0; }
+.quotation p {
   margin: 0;
   font-family: var(--serif);
   font-style: italic;
   font-weight: 500;
   font-size: 40px;
   line-height: 42px;
-  color: var(--branco);
+  color: var(--white);
 }
 
-/* Palavras-chave no texto da citação: parecem texto normal até a citação estar
- * 6 s no ecrã; depois ganham o efeito e ficam clicáveis uma a uma, com 2 s entre elas
- * (classe .brilho, posta por app.js).
- * Efeito "shimmer" (CodePen raghav-velan/JjgMRYY): gradiente que corre pelo texto,
- * duas vezes mais lento que a pen. Para entrar sem saltos, o gradiente está sempre lá,
- * mas todo branco (igual ao texto normal); o tom cinzento (--cinza) aparece aos poucos.
- * Mantém-se a fonte das citações (Cormorant Garamond Italic). */
-@property --cinza {
+/* Keywords in the citation text: all three get the effect and become clickable as soon as
+ * the citation appears
+ * (class .shimmering, set by app.js).
+ * "Shimmer" effect (CodePen raghav-velan/JjgMRYY): a gradient running through the text,
+ * twice as slow as the pen. To fade in without jumps, the gradient is always there but
+ * all white (same as plain text); the grey tone (--shimmer-grey) comes in gradually.
+ * The citations' font is kept (Cormorant Garamond Italic). */
+@property --shimmer-grey {
   syntax: "<color>";
   inherits: false;
   initial-value: #ffffff;
 }
 
-.chave {
-  --cinza: #ffffff;
-  background: linear-gradient(135deg, #ffffff, var(--cinza), #ffffff);
+.keyword {
+  --shimmer-grey: #ffffff;
+  background: linear-gradient(135deg, #ffffff, var(--shimmer-grey), #ffffff);
   background-size: 200% 100%;
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
   animation: shimmer 10s linear infinite;
-  transition: --cinza 3s ease-in-out, -webkit-text-fill-color 0.5s ease, color 0.5s ease;
+  transition: --shimmer-grey 3s ease-in-out, -webkit-text-fill-color 0.5s ease, color 0.5s ease;
 }
-/* Só a citação mais recente tem o efeito: nas anteriores (incluindo o trecho escolhido)
- * a classe .brilho é retirada e o texto volta a branco normal. */
-.chave.brilho { --cinza: #5e5e5e; }
+/* Only the most recent citation has the effect: on earlier ones (including the chosen excerpt)
+ * the .shimmering class is removed and the text goes back to plain white. */
+.keyword.shimmering { --shimmer-grey: #5e5e5e; }
+/* In the citations the effect is on at once (no fade-in): the reader sees straight away which
+ * words can be selected. It still fades out gently on earlier citations. */
+.quotation .keyword.shimmering {
+  transition: --shimmer-grey 0s, -webkit-text-fill-color 0.5s ease, color 0.5s ease;
+}
 
-.chave[role="button"] { cursor: pointer; }
-/* Hover (ou foco pelo teclado): o trecho fica sublinhado; o efeito continua */
-.chave.brilho:hover,
-.chave.brilho:focus-visible {
-  /* Hover: só um sublinhado (com cor própria: o texto em si é transparente por causa do efeito) */
+.keyword[role="button"] { cursor: pointer; }
+/* Hover (or keyboard focus): the excerpt is underlined; the effect continues.
+ * Selected words and excerpts stay underlined. */
+.keyword.shimmering:hover,
+.keyword.shimmering:focus-visible,
+.keyword.chosen {
+  /* Underline with its own colour: the text itself is transparent because of the effect */
   text-decoration: underline;
-  text-decoration-color: var(--branco);
+  text-decoration-color: var(--white);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
-.chave[role="button"]:focus-visible { outline: 1px solid var(--claro); outline-offset: 4px; }
+.keyword.chosen { text-decoration-thickness: 2px; }
+.keyword[role="button"]:focus-visible { outline: 1px solid var(--white-80); outline-offset: 4px; }
 
 @keyframes shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
 }
 
-.nota {
+.note {
   margin: 32px 0 0;
-  font-family: var(--condensada);
+  font-family: var(--condensed);
   font-weight: 300;
   font-size: 16px;
   line-height: 20px;
-  color: var(--branco);
+  color: var(--white);
 }
 
-.seguinte { gap: 20px 32px; margin-top: 55px; }
 
-.seguinte-fim { margin-top: 55px; text-align: center; font-weight: 300; }
-.seguinte-fim p { margin: 0 0 20px; }
+/* ---------- Book: fixed commands + preview ---------- */
 
-/* Setas fixas: à direita da coluna das citações, a meio do ecrã. Não fazem scroll. */
-.setas {
-  position: absolute;
-  z-index: 4;
-  top: 50%;
-  left: calc(50% + var(--largura-citacao) / 2 + var(--setas-distancia));
-  transform: translateY(-50%);
-  width: var(--seta-largura);
-  height: calc(2 * var(--seta-altura) + 24px);
+.book-screen {
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  padding-top: var(--topbar-height);
 }
 
-.seta {
-  flex: 1;
-  min-height: 0;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--claro);
-  cursor: pointer;
-  transition: color 0.15s, opacity 0.15s;
-}
-.seta-ponta { display: block; flex: none; width: 100%; height: auto; }
-/* O cabo estica: a ponta mantém a forma do ícone original */
-.seta-cabo { flex: 1; width: calc(var(--seta-largura) / 16); background: currentColor; }
-.seta:hover:not(:disabled) { color: var(--branco); }
-.seta:disabled { opacity: 0.25; cursor: default; }
-
-/* Sem espaço ao lado da coluna: a coluna encolhe para as setas caberem à direita */
-@media (max-width: 1060px) {
-  :root { --setas-distancia: 40px; }
-  .entrada { padding-right: calc(var(--margem) + var(--seta-largura) + var(--setas-distancia)); }
-  .setas { left: auto; right: var(--margem); }
-}
-
-/* ---------- Livro: comandos fixos + preview ---------- */
-
-.ecra-fim {
-  display: flex;
-  flex-direction: column;
-  padding-top: var(--topo);
-}
-
-.acoes {
+.actions {
+  position: relative;
   flex: none;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: 16px;
-  padding: 32px var(--margem) 8px;
+  padding: 32px var(--margin) 8px;
 }
 
-.livro-preview {
+/* Back arrow: on the left of the commands, aligned with the page margin */
+.back-button {
+  position: absolute;
+  left: var(--margin);
+  top: 50%;
+  transform: translateY(calc(-50% + 12px)); /* centred on the pills (32px top / 8px bottom padding) */
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--white-80);
+  cursor: pointer;
+  transition: color 0.15s;
+}
+.back-button svg { display: block; }
+.back-button:hover { color: var(--white); }
+
+.book-preview {
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 40px;
-  padding: 48px var(--margem) 96px;
+  padding: 48px var(--margin) calc(var(--bottombar-height) + 48px);
 }
 
-.livro-preview .pagina {
+.book-preview .page {
   flex: none;
   box-shadow: 0 12px 48px rgba(0, 0, 0, 0.55);
 }
 
-/* ---------- Páginas do livro (preview e impressão) ----------
- * Modelo provisório: vai ser substituído pelo template final. */
+/* ---------- Book pages (preview and print) ----------
+ * Interim layout: to be replaced by the final template. */
 
-.pagina {
+.page {
   width: 148mm;
   height: 210mm;
   padding: 18mm 16mm 14mm;
@@ -515,20 +558,52 @@ button { font: inherit; color: inherit; }
   print-color-adjust: exact;
 }
 
-/* Capa */
-.capa {
-  justify-content: space-between;
-  padding-top: 30mm;
-  /* Sem fundo escuro: o Safari (iPhone/iPad) não imprime fundos por defeito */
-  border-top: 3mm solid #111;
+/* Page 1, cover: only the title, white on black, centred */
+.cover {
+  justify-content: center;
+  align-items: center;
+  background: #000;
+  color: #fff;
 }
-.capa-titulo { margin: 0 0 4mm; font-weight: 600; font-size: 34pt; line-height: 1.1; }
-.capa-subtitulo { margin: 0; max-width: 90mm; font-weight: 300; font-size: 11pt; line-height: 1.4; }
-.capa-data { margin: 0; font-weight: 300; font-size: 9pt; letter-spacing: 0.04em; }
+.cover-title { margin: 0; font-weight: 600; font-size: 28pt; line-height: 1.1; color: rgba(255, 255, 255, 0.4); }
 
-/* Página de citação */
-.pag-texto { margin: auto 0; }
-.pag-texto p {
+/* Page 2: the site's background image fills the page; the subtitle sits in the centre */
+.page-clouds {
+  justify-content: center;
+  align-items: center;
+  background: #1b1c1d url("../assets/background.png") center / cover no-repeat;
+  color: #fff;
+}
+.clouds-subtitle {
+  margin: 0;
+  font-weight: 400;
+  font-size: 14pt;
+  line-height: 1.35;
+  text-align: center;
+}
+.clouds-subtitle span { display: block; } /* three lines: Perspectives On / Artificial Intelligence And / Creative Practice */
+
+/* Other pages: the clouds image as a subtle watermark (20%), behind the text */
+.page-quotation,
+.page-references { position: relative; }
+.page-quotation::before,
+.page-references::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: url("../assets/print-clouds.png") center / cover no-repeat;
+  opacity: 0.2;
+  pointer-events: none;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.page-quotation > *,
+.page-references > * { position: relative; z-index: 1; }
+
+/* Citation page */
+.page-text { margin: auto 0; }
+.page-text p {
   margin: 0;
   font-family: var(--serif);
   font-style: italic;
@@ -537,7 +612,7 @@ button { font: inherit; color: inherit; }
   line-height: 1.3;
 }
 
-.pag-rodape {
+.page-footer {
   margin-top: 8mm;
   display: flex;
   align-items: flex-end;
@@ -545,102 +620,130 @@ button { font: inherit; color: inherit; }
   border-top: 0.3pt solid #999;
   padding-top: 3mm;
 }
-.pag-nota { margin: 0; flex: 1; font-family: var(--condensada); font-weight: 300; font-size: 7.5pt; line-height: 1.4; }
-.pag-numero { margin: 0 0 0 auto; font-size: 8pt; }
+.page-note { margin: 0; flex: 1; font-family: var(--condensed); font-weight: 300; font-size: 7.5pt; line-height: 1.4; }
+.page-number { margin: 0 0 0 auto; font-size: 8pt; }
 
-/* Referências */
-.pagina-referencias h2 { margin: 0 0 8mm; font-weight: 600; font-size: 14pt; }
-.pag-referencias { list-style: none; margin: 0; padding: 0; font-weight: 300; font-size: 8.5pt; line-height: 1.45; }
-.pag-referencias li { margin-bottom: 3mm; }
-.pagina-referencias .pag-rodape { margin-top: auto; border-top: none; }
+/* References */
+.page-references h2 { margin: 0 0 8mm; font-weight: 600; font-size: 14pt; }
+.references-list { list-style: none; margin: 0; padding: 0; font-weight: 300; font-size: 8.5pt; line-height: 1.45; }
+.references-list li { margin-bottom: 3mm; padding-left: 1.5em; text-indent: -1.5em; }
+.page-references .page-footer { margin-top: auto; border-top: none; }
 
-/* ---------- About (só Roboto) ---------- */
+/* ---------- About: right side panel (Roboto only) ----------
+ * Opened and closed by the quotation-mark icon, which stays above it.
+ * Full height, no border, no rounded corners; the dimmed area on the left also closes it. */
 
-.sobre {
-  width: min(640px, calc(100% - 2 * var(--margem)));
-  max-height: calc(100% - 2 * var(--margem));
-  padding: 40px;
-  border: 1px solid var(--linha);
-  border-radius: 12px;
-  background: rgba(24, 24, 25, 0.94);
-  color: var(--branco);
+.about {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  justify-content: flex-end;
+  background: rgba(0, 0, 0, 0.45);
+  animation: fade-in 0.3s ease both;
+}
+
+.about-panel {
+  width: min(560px, 100%);
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  padding: 120px var(--margin) 56px; /* clears the icon at the top */
+  border: 0;
+  border-radius: 0;
+  background: #181819;
+  color: var(--white);
   font-family: var(--roboto);
   font-size: 16px;
   line-height: 24px;
+  animation: slide-in 0.35s ease both;
 }
-.sobre::backdrop { background: rgba(0, 0, 0, 0.55); }
-.sobre h2 { margin: 0 0 16px; font-weight: 600; font-size: 24px; line-height: 32px; }
-.sobre h3 { margin: 32px 0 12px; font-weight: 600; font-size: 16px; line-height: 24px; }
-.sobre p { margin: 0; font-weight: 300; }
-.sobre-referencias {
+.about-panel:focus { outline: none; }
+.about h2 { margin: 0 0 16px; font-weight: 600; font-size: 24px; line-height: 32px; }
+.about h3 { margin: 32px 0 12px; font-weight: 600; font-size: 16px; line-height: 24px; }
+.about p { margin: 0; font-weight: 300; }
+.about p + p { margin-top: 16px; }
+.about strong { font-weight: 600; }
+.about-references {
   margin: 0;
   padding: 0;
   list-style: none;
   font-weight: 300;
   font-size: 14px;
   line-height: 20px;
-  color: var(--claro);
+  color: var(--white-80);
 }
-.sobre-referencias li { margin-bottom: 10px; padding-left: 1.5em; text-indent: -1.5em; }
-.fechar-sobre {
-  position: absolute;
-  top: 12px;
-  right: 16px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 30px;
-  line-height: 1;
-  color: var(--claro);
-  cursor: pointer;
-}
-.fechar-sobre:hover { color: var(--branco); }
+.about-references li { margin-bottom: 10px; padding-left: 1.5em; text-indent: -1.5em; }
 
-/* ---------- Ecrãs pequenos (o título mantém o tamanho) ---------- */
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .about, .about-panel { animation: none; }
+}
+
+/* ---------- Small screens (the title keeps its size) ---------- */
 
 @media (max-width: 720px) {
-  :root { --margem: 20px; --fade-fim: 120px; --fade-baixo: 90px; }
-  .comecar, .palavra-solta { font-size: 30px; line-height: 33px; }
-  .chave.comecar { margin-top: calc(64px - 0.22em); }
-  :root { --seta-largura: 24px; --seta-altura: 96px; --setas-distancia: 16px; }
-  .setas { left: auto; right: 12px; }
-  .entrada + .entrada { margin-top: 80px; }
-  .citacao p { font-size: 30px; line-height: 33px; }
-  .seguinte { gap: 12px 14px; margin-top: 40px; }
-  .acoes { padding-top: 24px; gap: 10px; }
-  .livro-preview { gap: 24px; padding-top: 32px; }
-  .sobre { padding: 32px 24px 24px; }
+  :root { --margin: 20px; --safe-top: 120px; --safe-bottom: 100px; --bottombar-height: 64px; }
+  .bottombar { font-size: 14px; line-height: 18px; gap: 16px; padding-top: 12px; padding-bottom: 12px; }
+  .explore, .scattered-word { font-size: 30px; line-height: 33px; }
+  .keyword.explore { margin-top: calc(64px - 0.22em); }
+  .entry + .entry { margin-top: 80px; }
+  .quotation p { font-size: 30px; line-height: 33px; }
+  .actions { padding-top: 24px; gap: 10px; }
+  .book-preview { gap: 24px; padding-top: 32px; }
+  .about-panel { padding-top: 96px; }
 }
 
 @media (max-width: 640px) {
-  .livro-preview .pagina { zoom: 0.6; }
+  .book-preview .page { zoom: 0.6; }
 }
 
-/* ---------- Impressão: livro A5 ---------- */
+/* ---------- Print: A5 book ---------- */
 
-#livro-impressao { display: none; }
+#book-print { display: none; }
 
+/* A5 (148 × 210 mm) in whole pixels: browsers round the sheet to whole units, and a sheet even a
+ * fraction larger than the page leaves thin white strips at the edges. */
 @page {
-  size: 148mm 210mm;
+  size: 560px 794px;
   margin: 0;
 }
 
 @media print {
   html, body { height: auto; overflow: visible; background: #fff; color: #000; }
-  body::before, .fundo { display: none; }
-  #app, .sobre { display: none !important; }
-  #livro-impressao { display: block; }
+  body::before, .background { display: none; }
+  #app { display: none !important; }
+  #book-print { display: block; }
 
-  /* Cada página ocupa exatamente uma folha, mesmo quando o browser ignora o tamanho A5
-   * e impõe margens próprias (Safari no iPhone/iPad). */
-  .pagina {
-    width: 100%;
-    height: 209.5mm; /* reserva para browsers sem vh na impressão */
-    height: calc(100vh - 0.5mm);
+  /* Each page fills exactly one sheet, edge to edge (no white strips), even when the browser
+   * ignores the A5 size and imposes its own margins (Safari on iPhone/iPad). */
+  .page {
+    width: 560px;  /* fallback for browsers without viewport units in print */
+    width: 100vw;
+    height: 794px;
+    height: 100vh;
     box-shadow: none;
     zoom: 1;
     break-after: page;
     page-break-after: always;
   }
-  .pagina:last-child { break-after: auto; page-break-after: auto; }
+  .page:last-child { break-after: auto; page-break-after: auto; }
+  /* Browsers round the sheet size, which can leave a hairline beyond the page at the bottom
+   * edge: each sheet gets the colour of its page (named pages), so nothing white shows. */
+  .cover { page: cover; }
+  .page-clouds { page: clouds; }
+  .page-quotation,
+  .page-references { page: watermark; }
 }
+@page cover { background: #000; }
+@page clouds { background: #262626; }
+@page watermark { background: #e3e3e3; }

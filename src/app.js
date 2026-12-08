@@ -1,29 +1,25 @@
 /*
- * app.js — interface de Untitled.
- * Toda a lógica de escolha está em motor.js; aqui só se mostra e se guarda o livro.
+ * app.js — the Untitled interface.
+ * All of the selection logic lives in engine.js; this file only renders and keeps the book.
  */
 (function () {
   'use strict';
 
-  var data = window.CITACOES;
-  var motor = window.Motor.criarMotor(data);
-  var TOTAL = data.quotes.length;
-  var MIN_LIVRO = 5; // "Create Book" só aparece a partir desta citação
-  var ESPERA_CHAVES = 6000;    // ms até a 1.ª palavra-chave da citação ganhar o efeito e ficar clicável
-  var INTERVALO_CHAVES = 2000; // ms entre uma palavra-chave e a seguinte (pela ordem no texto)
-  var temporizadoresChaves = [];
-  var LOCALE = 'en-GB';
-  var SUBTITULO = 'Perspectives on artificial intelligence and creative practice';
+  var data = window.QUOTATIONS;
+  var engine = window.Engine.createEngine(data);
+  var TOTAL = data.quotes.length; // "Create Book" is enabled once every citation has been selected
+  // Subtitle of the printed book's second page, in three lines
+  var SUBTITLE_LINES = ['Perspectives On', 'Artificial Intelligence And', 'Creative Practice'];
 
-  // O livro do leitor: uma entrada por citação, pela ordem escolhida.
-  // { id, k (palavra que levou até ela) }
-  var livro = [];
+  // The reader's book: one entry per citation, in the order chosen.
+  // { id, k (keyword that led to it) }
+  var book = [];
 
   var $ = function (id) {
     return document.getElementById(id);
   };
 
-  /** Cria um elemento. children: texto, nó ou lista deles. */
+  /** Creates an element. children: text, node, or a list of them. */
   function el(tag, attrs, children) {
     var node = document.createElement(tag);
     if (attrs) {
@@ -41,93 +37,125 @@
     return node;
   }
 
-  function mostrarEcra(id) {
-    ['inicio', 'leitura', 'fim'].forEach(function (e) {
-      $(e).hidden = e !== id;
+  function showScreen(id) {
+    ['start', 'reading', 'book'].forEach(function (s) {
+      $(s).hidden = s !== id;
     });
   }
 
-  /** Numeração das fontes pela ordem em que aparecem pela 1.ª vez no livro. */
-  function numerarFontes(entradas) {
-    var numeros = {};
-    var lista = [];
-    entradas.forEach(function (e) {
-      var fonte = motor.quote(e.id).source;
-      if (!numeros[fonte]) {
-        lista.push(fonte);
-        numeros[fonte] = lista.length;
-      }
-    });
-    return { numeros: numeros, lista: lista };
-  }
+  // ---------- Notes and bibliography (Chicago Manual of Style, notes and bibliography) ----------
 
-  /** Espaço livre no topo, abaixo do título (definido no CSS: --fade-fim). */
-  function margemSegura() {
-    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fade-fim')) || 160;
+  /** Text with *italics* → list of strings and <em> elements. */
+  function richText(str) {
+    return str.split(/\*([^*]+)\*/).map(function (part, i) {
+      return i % 2 ? el('em', { text: part }) : part;
+    });
   }
 
   /**
-   * Espaço antes da 1.ª citação e depois da última: o suficiente para as centrar no ecrã,
-   * sem nunca ficar por baixo do título. Com uma só citação que caiba no ecrã, não há scroll.
+   * Note for the i-th citation of the book (numbered 1, 2, 3… in reading order):
+   * the full note the first time a source appears, the shortened note afterwards.
    */
-  function ajustarEspacos() {
-    var percurso = $('percurso');
-    var entradas = percurso.children;
-    if (!entradas.length) {
-      percurso.style.paddingTop = percurso.style.paddingBottom = '';
+  function noteFor(entries, i) {
+    var q = engine.quote(entries[i].id);
+    var seen = entries.slice(0, i).some(function (e) {
+      return engine.quote(e.id).bibliography === q.bibliography;
+    });
+    return [i + 1 + '. '].concat(richText(seen ? q.note_short : q.note));
+  }
+
+  /** Bibliography entries, alphabetical; a repeated author is replaced by a 3-em dash. */
+  function bibliography(quotes) {
+    var key = function (s) {
+      return s.replace(/[*“”‘’]/g, '').replace(/\. (The|A|An) /, '. ');
+    };
+    var list = [];
+    quotes.forEach(function (q) {
+      if (list.indexOf(q.bibliography) < 0) list.push(q.bibliography);
+    });
+    list.sort(function (a, b) {
+      return key(a).localeCompare(key(b), 'en');
+    });
+    var previous = null;
+    return list.map(function (entry) {
+      var author = entry.match(/^[^.]+\./)[0];
+      var text = author === previous ? '———.' + entry.slice(author.length) : entry;
+      previous = author;
+      return el('li', null, richText(text));
+    });
+  }
+
+  function bookQuotes(entries) {
+    return entries.map(function (e) {
+      return engine.quote(e.id);
+    });
+  }
+
+  function cssNumber(name, fallback) {
+    return parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || fallback;
+  }
+
+  /** Free space at the top, below the title (set in the CSS: --safe-top). */
+  function safeTop() {
+    return cssNumber('--safe-top', 160);
+  }
+
+  /**
+   * Space before the 1st citation and after the last: enough to centre them on screen,
+   * without ever sitting under the title. A single citation that fits on screen does not scroll.
+   */
+  function adjustSpacing() {
+    var trail = $('trail');
+    var entries = trail.children;
+    if (!entries.length) {
+      trail.style.paddingTop = trail.style.paddingBottom = '';
       return;
     }
-    var visivel = percurso.clientHeight;
-    if (!visivel) return; // ecrã escondido: ajusta-se quando voltar a aparecer
-    var raiz = getComputedStyle(document.documentElement);
-    var seguroBaixo = parseFloat(raiz.getPropertyValue('--fade-baixo')) || 120;
-    var primeira = entradas[0].offsetHeight;
-    var ultima = entradas[entradas.length - 1].offsetHeight;
-    percurso.style.paddingTop = Math.max(margemSegura(), (visivel - primeira) / 2) + 'px';
-    percurso.style.paddingBottom = Math.max(seguroBaixo, (visivel - ultima) / 2) + 'px';
+    var visible = trail.clientHeight;
+    if (!visible) return; // hidden screen: adjusted when it is shown again
+    var safeBottom = cssNumber('--safe-bottom', 120);
+    var first = entries[0].offsetHeight;
+    var last = entries[entries.length - 1].offsetHeight;
+    trail.style.paddingTop = Math.max(safeTop(), (visible - first) / 2) + 'px';
+    trail.style.paddingBottom = Math.max(safeBottom, (visible - last) / 2) + 'px';
   }
 
-  /**
-   * Desloca o scroll da leitura até à entrada li, centrada no ecrã.
-   * Se a citação for mais alta do que o espaço livre, alinha-a logo abaixo do título.
-   */
-  function rolarPara(li, suave) {
-    var percurso = $('percurso');
-    var visivel = percurso.clientHeight;
-    var seguro = margemSegura();
-    var alvo = li.offsetHeight <= visivel - 2 * seguro
-      ? li.offsetTop + li.offsetHeight / 2 - visivel / 2
-      : li.offsetTop - seguro;
-    var reduzir = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    percurso.scrollTo({ top: alvo, behavior: suave && !reduzir ? 'smooth' : 'auto' });
-  }
-
-  function dataHoje() {
-    return new Date().toLocaleDateString(LOCALE, { day: 'numeric', month: 'long', year: 'numeric' });
-  }
-
-  // ---------- Início ----------
-
-  var TEXTO_INTRO = $('instrucao').textContent.trim();
-  var ESCRITA_MIN = 38;        // ms por letra (mais um pouco ao acaso): dá para ler enquanto se escreve
-  var ESCRITA_VARIA = 24;
-  var PAUSA_PONTO = 450;       // pausa depois de um ponto final
-  var PAUSA_VIRGULA = 220;
-  var ESPERA_COMECAR = 1200;   // ms entre o fim do texto e "Explore"
-  var VEZ_PALAVRA = 7000;      // ms em que cada palavra do início tem o efeito (uma de cada vez)
-  var tempoIntro = null;
-  var aEscrever = false;
-  var tempoRoda = null;
-  var filaRoda = [];
-  var palavraAtual = null;
-  var tempoResize = null;
-
-  function reduzirMovimento() {
+  function reduceMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  function baralhar(lista) {
-    var a = lista.slice();
+  /**
+   * Scrolls the reading screen to entry li, centred on screen.
+   * If the citation is taller than the free space, aligns it just below the title.
+   */
+  function scrollToEntry(li, smooth) {
+    var trail = $('trail');
+    var visible = trail.clientHeight;
+    var safe = safeTop();
+    var target = li.offsetHeight <= visible - 2 * safe
+      ? li.offsetTop + li.offsetHeight / 2 - visible / 2
+      : li.offsetTop - safe;
+    trail.scrollTo({ top: target, behavior: smooth && !reduceMotion() ? 'smooth' : 'auto' });
+  }
+
+  // ---------- Start ----------
+
+  var INTRO_TEXT = $('instructions').textContent.trim();
+  var TYPE_MIN = 38;          // ms per letter (plus a little at random): slow enough to read while typing
+  var TYPE_VARIATION = 24;
+  var PAUSE_PERIOD = 450;     // pause after a full stop
+  var PAUSE_COMMA = 220;
+  var EXPLORE_DELAY = 1200;   // ms between the end of the text and "Explore"
+  var WORD_TURN = 7000;       // ms during which each start word has the effect (one at a time)
+  var introTimer = null;
+  var typing = false;
+  var shimmerTimer = null;
+  var shimmerQueue = [];
+  var shimmerWord = null;
+  var resizeTimer = null;
+
+  function shuffle(list) {
+    var a = list.slice();
     for (var i = a.length - 1; i > 0; i--) {
       var j = Math.floor(Math.random() * (i + 1));
       var t = a[i]; a[i] = a[j]; a[j] = t;
@@ -135,281 +163,279 @@
     return a;
   }
 
-  /** Recomeça o shimmer de um elemento, para o brilho passar logo quando ganha o efeito. */
-  function reiniciarBrilho(elem) {
+  /** Restarts an element's shimmer, so the light sweeps through as soon as it gets the effect. */
+  function restartShimmer(elem) {
     elem.style.animation = 'none';
     void elem.offsetWidth;
     elem.style.animation = '';
   }
 
-  /** Texto de abertura escrito à máquina; no fim aparece "Explore". */
-  function iniciarIntro() {
-    var p = $('instrucao');
-    var escrito = document.createTextNode('');
-    var cursor = el('span', { class: 'cursor-maquina' });
-    var resto = el('span', { class: 'por-escrever', text: TEXTO_INTRO });
+  /** Opening text typed out like a typewriter; "Explore" appears at the end. */
+  function startIntro() {
+    var p = $('instructions');
+    var typed = document.createTextNode('');
+    var cursor = el('span', { class: 'typing-cursor' });
+    var rest = el('span', { class: 'untyped', text: INTRO_TEXT });
     p.textContent = '';
-    // Leitores de ecrã leem o texto inteiro de uma vez
-    p.appendChild(el('span', { class: 'visualmente-escondido', text: TEXTO_INTRO }));
-    p.appendChild(el('span', { 'aria-hidden': 'true' }, [escrito, cursor, resto]));
+    // Screen readers read the whole text at once
+    p.appendChild(el('span', { class: 'visually-hidden', text: INTRO_TEXT }));
+    p.appendChild(el('span', { 'aria-hidden': 'true' }, [typed, cursor, rest]));
 
-    var comecar = $('comecar');
-    comecar.classList.remove('visivel', 'brilho');
+    var explore = $('explore');
+    explore.classList.remove('visible', 'shimmering');
     $('intro').hidden = false;
-    $('intro').classList.remove('a-sair');
+    $('intro').classList.remove('leaving');
 
     var i = 0;
-    aEscrever = true;
+    typing = true;
 
-    function acabar() {
-      clearTimeout(tempoIntro);
-      aEscrever = false;
-      escrito.data = TEXTO_INTRO;
-      resto.textContent = '';
-      tempoIntro = setTimeout(function () {
-        cursor.classList.add('apagado');
-        reiniciarBrilho(comecar);
-        comecar.classList.add('visivel', 'brilho');
-      }, reduzirMovimento() ? 0 : ESPERA_COMECAR);
+    function finish() {
+      clearTimeout(introTimer);
+      typing = false;
+      typed.data = INTRO_TEXT;
+      rest.textContent = '';
+      introTimer = setTimeout(function () {
+        cursor.classList.add('faded');
+        restartShimmer(explore);
+        explore.classList.add('visible', 'shimmering');
+      }, reduceMotion() ? 0 : EXPLORE_DELAY);
     }
 
-    function passo() {
+    function step() {
       i++;
-      escrito.data = TEXTO_INTRO.slice(0, i);
-      resto.textContent = TEXTO_INTRO.slice(i);
-      if (i >= TEXTO_INTRO.length) return acabar();
-      var c = TEXTO_INTRO.charAt(i - 1);
-      var espera = ESCRITA_MIN + Math.random() * ESCRITA_VARIA;
-      if (c === '.') espera += PAUSA_PONTO;
-      else if (c === ',') espera += PAUSA_VIRGULA;
-      tempoIntro = setTimeout(passo, espera);
+      typed.data = INTRO_TEXT.slice(0, i);
+      rest.textContent = INTRO_TEXT.slice(i);
+      if (i >= INTRO_TEXT.length) return finish();
+      var c = INTRO_TEXT.charAt(i - 1);
+      var wait = TYPE_MIN + Math.random() * TYPE_VARIATION;
+      if (c === '.') wait += PAUSE_PERIOD;
+      else if (c === ',') wait += PAUSE_COMMA;
+      introTimer = setTimeout(step, wait);
     }
 
-    iniciarIntro.saltar = acabar;
-    if (reduzirMovimento()) acabar();
-    else tempoIntro = setTimeout(passo, 600);
+    startIntro.skip = finish;
+    if (reduceMotion()) finish();
+    else introTimer = setTimeout(step, 600);
   }
 
-  /** Clicar no ecrã (ou Enter/Espaço/Esc) enquanto o texto se escreve mostra-o todo. */
-  function saltarIntro(ev) {
-    if (!aEscrever) return;
+  /** Clicking the screen (or Enter/Space/Esc) while the text is typing shows it all. */
+  function skipIntro(ev) {
+    if (!typing) return;
     if (ev.type === 'keydown' && ['Enter', ' ', 'Escape'].indexOf(ev.key) < 0) return;
-    if (ev.target.closest && ev.target.closest('#comecar')) return;
-    iniciarIntro.saltar();
+    if (ev.target.closest && ev.target.closest('#explore')) return;
+    startIntro.skip();
   }
 
-  /** Gerador pseudo-aleatório com semente: a mesma disposição repete-se ao redimensionar. */
-  function aleatorio(semente) {
+  /** Seeded pseudo-random generator: the same layout is repeated on resize. */
+  function seededRandom(seed) {
     return function () {
-      semente = (semente + 0x6d2b79f5) | 0;
-      var t = Math.imul(semente ^ (semente >>> 15), 1 | semente);
+      seed = (seed + 0x6d2b79f5) | 0;
+      var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
       t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-  var sementePalavras = 1;
+  var wordSeed = 1;
 
-  /** As palavras do início: fonte das citações, espalhadas pelo ecrã. */
-  function montarInicio() {
-    var contentor = $('palavras-inicio');
-    contentor.textContent = '';
-    sementePalavras = Math.floor(Math.random() * 4294967296);
-    baralhar(data.keywords).forEach(function (k) {
-      contentor.appendChild(
+  /** The start words: the citations' font, scattered across the screen. */
+  function buildStart() {
+    var container = $('start-words');
+    container.textContent = '';
+    wordSeed = Math.floor(Math.random() * 4294967296);
+    shuffle(data.keywords).forEach(function (k) {
+      container.appendChild(
         el('button', {
           type: 'button',
-          class: 'palavra-solta chave por-entrar',
+          class: 'scattered-word keyword entering',
           text: k,
           onclick: function () {
-            escolher(k);
+            choose(k);
           }
         })
       );
     });
   }
 
-  /** Distância entre duas caixas (0 se se tocam); a vertical pesa mais, porque as palavras são largas. */
-  function distancia(a, b) {
+  /** Distance between two boxes (0 if they touch); vertical counts more, because words are wide. */
+  function boxDistance(a, b) {
     var dx = Math.max(0, a.x - (b.x + b.w), b.x - (a.x + a.w));
     var dy = Math.max(0, a.y - (b.y + b.h), b.y - (a.y + a.h));
     return Math.sqrt(dx * dx + 4 * dy * dy);
   }
 
   /**
-   * Espalha as palavras pela área livre do ecrã (abaixo do título e acima do fundo), de forma equilibrada:
-   * cada palavra vai para o sítio, entre vários ao acaso, mais afastado das já colocadas e das margens
-   * ("best candidate"). Nunca se tocam. Se não couberem (telemóvel), a área cresce e faz-se scroll.
+   * Scatters the words over the free area of the screen (below the title, above the bottom bar),
+   * in a balanced way: each word goes to the spot, among several random ones, furthest from the
+   * words already placed and from the edges ("best candidate"). They never touch. If they do not
+   * fit (phone), the area grows and scrolls.
    */
-  function distribuirPalavras() {
-    var contentor = $('palavras-inicio');
-    if (contentor.hidden) return;
-    var seccao = $('inicio');
-    var raiz = getComputedStyle(document.documentElement);
-    var topo = parseFloat(raiz.getPropertyValue('--fade-fim')) || 160;
-    var baixo = parseFloat(raiz.getPropertyValue('--fade-baixo')) || 120;
-    var margem = parseFloat(raiz.getPropertyValue('--margem')) || 40;
-    var botoes = [].slice.call(contentor.children);
-    if (!botoes.length) return;
+  function scatterWords() {
+    var container = $('start-words');
+    if (container.hidden) return;
+    var section = $('start');
+    var top = safeTop();
+    var bottom = cssNumber('--safe-bottom', 120);
+    var margin = cssNumber('--margin', 40);
+    var buttons = [].slice.call(container.children);
+    if (!buttons.length) return;
 
-    // As caixas incluem a folga das letras; a parte visível começa e acaba um pouco para dentro
-    var pad = parseFloat(getComputedStyle(botoes[0]).paddingTop) || 0;
-    var caixas = botoes.map(function (b) {
+    // Boxes include padding around the letters; the visible part starts and ends a little inside
+    var pad = parseFloat(getComputedStyle(buttons[0]).paddingTop) || 0;
+    var boxes = buttons.map(function (b) {
       return { b: b, w: b.offsetWidth, h: b.offsetHeight };
     });
-    // As mais largas primeiro: são as mais difíceis de encaixar
-    var ordem = caixas.slice().sort(function (p, q) {
+    // Widest first: they are the hardest to fit
+    var order = boxes.slice().sort(function (p, q) {
       return q.w - p.w;
     });
 
-    var W = contentor.clientWidth - 2 * margem;
-    var hLetra = caixas[0].h - 2 * pad;
-    var area = caixas.reduce(function (s, c) {
-      return s + (c.w + 48) * (hLetra + 56);
+    var W = container.clientWidth - 2 * margin;
+    var letterHeight = boxes[0].h - 2 * pad;
+    var area = boxes.reduce(function (s, c) {
+      return s + (c.w + 48) * (letterHeight + 56);
     }, 0);
-    var H = Math.max(seccao.clientHeight - topo - baixo, area / W);
-    var minimo = 24; // distância mínima entre palavras
+    var H = Math.max(section.clientHeight - top - bottom, area / W);
+    var minGap = 24; // minimum distance between words
 
-    for (var tentativa = 0; tentativa < 8; tentativa++) {
-      var rnd = aleatorio(sementePalavras);
-      var postas = [];
-      var pior = Infinity;
-      ordem.forEach(function (c) {
-        var melhor = null;
+    for (var attempt = 0; attempt < 8; attempt++) {
+      var rnd = seededRandom(wordSeed);
+      var placed = [];
+      var worst = Infinity;
+      order.forEach(function (c) {
+        var best = null;
         for (var k = 0; k < 80; k++) {
           var cand = {
-            x: margem - pad + rnd() * Math.max(0, W - c.w + 2 * pad),
-            y: topo - pad + rnd() * Math.max(0, H - c.h + 2 * pad),
+            x: margin - pad + rnd() * Math.max(0, W - c.w + 2 * pad),
+            y: top - pad + rnd() * Math.max(0, H - c.h + 2 * pad),
             w: c.w,
             h: c.h
           };
-          // A parte visível (sem a folga) é que conta para as distâncias
+          // Distances are measured on the visible part (without padding)
           var vis = { x: cand.x + pad, y: cand.y + pad, w: cand.w - 2 * pad, h: cand.h - 2 * pad };
           var d = Infinity;
-          postas.forEach(function (p) {
-            d = Math.min(d, distancia(vis, p.vis));
+          placed.forEach(function (p) {
+            d = Math.min(d, boxDistance(vis, p.vis));
           });
-          // Afastar também das margens, mas com menos peso, para ocupar a área toda
-          var borda = Math.min(vis.x - margem, margem + W - (vis.x + vis.w), vis.y - topo, topo + H - (vis.y + vis.h));
-          var nota = Math.min(d, 3 * borda + 60);
-          if (!melhor || nota > melhor.nota) melhor = { pos: cand, vis: vis, nota: nota, d: d };
+          // Keep away from the edges too, with less weight, so the whole area is used
+          var edge = Math.min(vis.x - margin, margin + W - (vis.x + vis.w), vis.y - top, top + H - (vis.y + vis.h));
+          var score = Math.min(d, 3 * edge + 60);
+          if (!best || score > best.score) best = { pos: cand, vis: vis, score: score, d: d };
         }
-        postas.push({ c: c, pos: melhor.pos, vis: melhor.vis });
-        pior = Math.min(pior, melhor.d);
+        placed.push({ c: c, pos: best.pos, vis: best.vis });
+        worst = Math.min(worst, best.d);
       });
-      if (pior >= minimo || tentativa === 7) {
-        postas.forEach(function (p) {
+      if (worst >= minGap || attempt === 7) {
+        placed.forEach(function (p) {
           p.c.b.style.left = p.pos.x + 'px';
           p.c.b.style.top = p.pos.y + 'px';
         });
         break;
       }
-      H *= 1.15; // não couberam bem: mais espaço (com scroll)
+      H *= 1.15; // they did not fit well: more space (with scroll)
     }
-    contentor.style.height = Math.max(seccao.clientHeight, topo + H + baixo) + 'px';
+    container.style.height = Math.max(section.clientHeight, top + H + bottom) + 'px';
   }
 
-  /** Mostra as palavras do início (a aparecer aos poucos) e começa a roda do efeito. */
-  function mostrarPalavras() {
-    clearTimeout(tempoIntro);
-    aEscrever = false;
+  /** Shows the start words (fading in one by one) and starts the shimmer rotation. */
+  function showWords() {
+    clearTimeout(introTimer);
+    typing = false;
     $('intro').hidden = true;
-    var contentor = $('palavras-inicio');
-    contentor.hidden = false;
-    $('inicio').scrollTop = 0;
-    distribuirPalavras();
-    var botoes = [].slice.call(contentor.children);
-    var reduzir = reduzirMovimento();
-    baralhar(botoes).forEach(function (b, i) {
-      b.style.setProperty('--atraso', reduzir ? '0s' : i * 0.06 + 's');
+    var container = $('start-words');
+    container.hidden = false;
+    $('start').scrollTop = 0;
+    scatterWords();
+    var buttons = [].slice.call(container.children);
+    var reduce = reduceMotion();
+    shuffle(buttons).forEach(function (b, i) {
+      b.style.setProperty('--delay', reduce ? '0s' : i * 0.06 + 's');
     });
-    void contentor.offsetWidth;
-    botoes.forEach(function (b) {
-      b.classList.remove('por-entrar');
+    void container.offsetWidth;
+    buttons.forEach(function (b) {
+      b.classList.remove('entering');
     });
-    pararRoda();
-    tempoRoda = setTimeout(rodarBrilho, reduzir ? 0 : 2000);
+    stopShimmerRotation();
+    shimmerTimer = setTimeout(rotateShimmer, reduce ? 0 : 2000);
   }
 
-  /** "Explore": o texto sai e as palavras espalham-se pelo ecrã. */
-  function comecarLivro() {
-    var intro = $('intro');
-    intro.classList.add('a-sair');
-    setTimeout(mostrarPalavras, reduzirMovimento() ? 0 : 600);
+  /** "Explore": the text fades out and the words scatter across the screen. */
+  function explore() {
+    $('intro').classList.add('leaving');
+    setTimeout(showWords, reduceMotion() ? 0 : 600);
   }
 
-  /** O efeito passa de palavra em palavra, uma de cada vez, por ordem ao acaso. */
-  function rodarBrilho() {
-    var botoes = [].slice.call($('palavras-inicio').children);
-    if (!botoes.length) return;
-    if (palavraAtual) palavraAtual.classList.remove('brilho');
-    if (!filaRoda.length) {
-      filaRoda = baralhar(botoes);
-      if (filaRoda[0] === palavraAtual && filaRoda.length > 1) filaRoda.push(filaRoda.shift());
+  /** The effect moves from word to word, one at a time, in random order. */
+  function rotateShimmer() {
+    var buttons = [].slice.call($('start-words').children);
+    if (!buttons.length) return;
+    if (shimmerWord) shimmerWord.classList.remove('shimmering');
+    if (!shimmerQueue.length) {
+      shimmerQueue = shuffle(buttons);
+      if (shimmerQueue[0] === shimmerWord && shimmerQueue.length > 1) shimmerQueue.push(shimmerQueue.shift());
     }
-    palavraAtual = filaRoda.shift();
-    reiniciarBrilho(palavraAtual);
-    palavraAtual.classList.add('brilho');
-    tempoRoda = setTimeout(rodarBrilho, VEZ_PALAVRA);
+    shimmerWord = shimmerQueue.shift();
+    restartShimmer(shimmerWord);
+    shimmerWord.classList.add('shimmering');
+    shimmerTimer = setTimeout(rotateShimmer, WORD_TURN);
   }
 
-  function pararRoda() {
-    clearTimeout(tempoRoda);
-    tempoRoda = null;
-    filaRoda = [];
-    if (palavraAtual) palavraAtual.classList.remove('brilho');
-    palavraAtual = null;
+  function stopShimmerRotation() {
+    clearTimeout(shimmerTimer);
+    shimmerTimer = null;
+    shimmerQueue = [];
+    if (shimmerWord) shimmerWord.classList.remove('shimmering');
+    shimmerWord = null;
   }
 
-  // ---------- Leitura ----------
+  // ---------- Reading ----------
 
-  /** O leitor escolheu a palavra k: pede ao motor a citação seguinte. */
-  function escolher(k) {
-    var H = livro.map(function (e) {
+  /** The reader chose keyword k: ask the engine for the next citation. */
+  function choose(k) {
+    var H = book.map(function (e) {
       return e.id;
     });
-    var resultado = motor.next(k, H);
-    if (!resultado.quote) return;
-    livro.push({ id: resultado.quote.id, k: k });
-    pararRoda();
+    var result = engine.next(k, H);
+    if (!result.quote) return;
+    book.push({ id: result.quote.id, k: k });
+    stopShimmerRotation();
 
-    // A citação anterior deixa de aceitar cliques e marca a palavra escolhida
-    var percurso = $('percurso');
-    var anterior = percurso.lastElementChild;
-    if (anterior) desativarPalavras(anterior, k);
+    // The previous citation stops accepting clicks and marks the chosen keyword
+    var trail = $('trail');
+    var previous = trail.lastElementChild;
+    if (previous) deactivateKeywords(previous, k);
 
-    mostrarEcra('leitura');
-    var li = renderEntrada(livro[livro.length - 1], livro.length);
-    percurso.appendChild(li);
-    ajustarEspacos();
-    atualizarSetas();
-    agendarChaves(li);
+    showScreen('reading');
+    var li = renderEntry(book[book.length - 1], book.length);
+    trail.appendChild(li);
+    adjustSpacing();
+    revealKeywords(li);
+    updateCreateBook();
+    drawTrailLine();
 
     window.requestAnimationFrame(function () {
-      rolarPara(li, livro.length > 1);
+      scrollToEntry(li, book.length > 1);
       li.focus({ preventScroll: true });
     });
   }
 
-  /** A citação anterior deixa de aceitar cliques; o trecho escolhido fica marcado. */
-  function desativarPalavras(li, escolhida) {
-    li.classList.remove('nova');
-    var criar = li.querySelector('.botao-principal');
-    if (criar) criar.remove();
-    li.querySelectorAll('.chave').forEach(function (c) {
-      c.classList.add('inativa');
-      c.classList.remove('brilho');
+  /** The previous citation stops accepting clicks; the chosen excerpt stays marked. */
+  function deactivateKeywords(li, chosen) {
+    li.classList.remove('new');
+    li.querySelectorAll('.keyword').forEach(function (c) {
+      c.classList.add('inactive');
+      c.classList.remove('shimmering');
       c.removeAttribute('role');
       c.removeAttribute('tabindex');
       c.removeAttribute('aria-label');
-      if (c.getAttribute('data-k') === escolhida) c.classList.add('escolhida');
+      if (c.getAttribute('data-k') === chosen) c.classList.add('chosen');
     });
   }
 
   /**
-   * Texto da citação com as 3 palavras-chave clicáveis no próprio texto:
-   * a palavra, se aparece; senão, o excerto associado (posições calculadas por scripts/parse.py).
+   * Citation text with its 3 keywords clickable inside the text itself:
+   * the word, if it appears; otherwise, the associated excerpt (positions computed by scripts/parse.py).
    */
-  function textoComChaves(q, ativa) {
+  function textWithKeywords(q, active) {
     var p = el('p');
     var pos = 0;
     q.keywords
@@ -419,294 +445,279 @@
       })
       .forEach(function (kw) {
         if (kw.start > pos) p.appendChild(document.createTextNode(q.text.slice(pos, kw.start)));
-        // Começa como texto normal; revelarChaves() ativa-o passados ESPERA_CHAVES ms
-        var trecho = el('span', { class: 'chave' + (ativa ? '' : ' inativa'), 'data-k': kw.k, text: q.text.slice(kw.start, kw.end) });
-        // Desencontra o brilho das três palavras (não correm em sincronia)
-        trecho.style.animationDelay = -(p.querySelectorAll('.chave').length * 3.3) + 's';
-        p.appendChild(trecho);
+        // revealKeywords() gives it the effect and makes it clickable as soon as the citation appears
+        var span = el('span', { class: 'keyword' + (active ? '' : ' inactive'), 'data-k': kw.k, text: q.text.slice(kw.start, kw.end) });
+        // Offsets the shimmer of the three keywords (they do not run in sync)
+        span.style.animationDelay = -(p.querySelectorAll('.keyword').length * 3.3) + 's';
+        p.appendChild(span);
         pos = kw.end;
       });
     if (pos < q.text.length) p.appendChild(document.createTextNode(q.text.slice(pos)));
     return p;
   }
 
-  /** Dá o efeito a uma palavra-chave e torna-a clicável. */
-  function revelarChave(c) {
-    c.classList.add('brilho');
+  /** Gives a keyword the effect and makes it clickable. */
+  function revealKeyword(c) {
+    c.classList.add('shimmering');
     c.setAttribute('role', 'button');
     c.setAttribute('tabindex', '0');
     c.setAttribute('aria-label', c.textContent + ' — choose ' + c.getAttribute('data-k') + ' for the next citation');
   }
 
-  function cancelarChaves() {
-    temporizadoresChaves.forEach(window.clearTimeout);
-    temporizadoresChaves = [];
+  /** The new citation's keywords are selectable straight away: no wait, all three at once. */
+  function revealKeywords(li) {
+    li.querySelectorAll('.keyword:not(.inactive)').forEach(revealKeyword);
   }
 
-  /**
-   * Agenda a revelação das palavras-chave da citação nova, em cascata pela ordem no texto:
-   * a 1.ª aos ESPERA_CHAVES ms, as seguintes de INTERVALO_CHAVES em INTERVALO_CHAVES ms.
-   */
-  function agendarChaves(li) {
-    cancelarChaves();
-    li.querySelectorAll('.chave:not(.inativa)').forEach(function (c, i) {
-      temporizadoresChaves.push(
-        window.setTimeout(function () {
-          if (li.isConnected && li === $('percurso').lastElementChild && !c.classList.contains('inativa')) revelarChave(c);
-        }, ESPERA_CHAVES + i * INTERVALO_CHAVES)
-      );
-    });
-  }
-
-  /** Clique (ou Enter/Espaço) num trecho ativo: escolhe essa palavra-chave. */
-  function aoEscolherChave(ev) {
-    var trecho = ev.target.closest('.chave');
-    if (!trecho || trecho.classList.contains('inativa') || !trecho.hasAttribute('role')) return;
+  /** Click (or Enter/Space) on an active excerpt: choose that keyword. */
+  function onKeywordChoice(ev) {
+    var span = ev.target.closest('.keyword');
+    if (!span || span.classList.contains('inactive') || !span.hasAttribute('role')) return;
     if (ev.type === 'keydown') {
       if (ev.key !== 'Enter' && ev.key !== ' ') return;
       ev.preventDefault();
     }
-    escolher(trecho.getAttribute('data-k'));
+    choose(span.getAttribute('data-k'));
   }
 
-  function renderEntrada(entrada, n) {
-    var q = motor.quote(entrada.id);
-    var fontes = numerarFontes(livro.slice(0, n));
-    var ultima = n >= TOTAL;
-    var criarLivro = n >= MIN_LIVRO
-      ? el('button', { type: 'button', class: 'botao botao-principal', text: 'Create Book', onclick: terminar })
-      : null;
+  function renderEntry(entry, n) {
+    var q = engine.quote(entry.id);
+    var last = n >= TOTAL;
 
-    var seguinte = ultima
-      ? el('div', { class: 'seguinte-fim' }, [
-          el('p', { text: 'You have read all ' + TOTAL + ' citations. Your book is complete.' }),
-          criarLivro
-        ])
-      : criarLivro
-        ? el('div', { class: 'palavras seguinte' }, criarLivro)
-        : null;
-
-    return el('li', { class: 'entrada nova', tabindex: '-1', 'aria-label': 'Citation chosen by the word ' + entrada.k }, [
-      el('div', { class: 'miolo-leitura' }, [
-        el('blockquote', { class: 'citacao' }, textoComChaves(q, !ultima)),
-        el('p', { class: 'nota', text: '[' + fontes.numeros[q.source] + '] ' + q.source }),
-        seguinte
+    return el('li', { class: 'entry new', tabindex: '-1', 'aria-label': 'Citation chosen by the word ' + entry.k }, [
+      el('div', { class: 'entry-body' }, [
+        el('blockquote', { class: 'quotation' }, textWithKeywords(q, !last)),
+        el('p', { class: 'note' }, noteFor(book.slice(0, n), n - 1))
       ])
     ]);
   }
 
-  // ---------- Setas: navegar pelas citações já escolhidas ----------
+  // ---------- Create Book: appears with the first citation, enabled only at the last one ----------
 
-  /** Índice da citação mais próxima do centro do ecrã. */
-  function indiceAtual() {
-    var percurso = $('percurso');
-    var entradas = percurso.children;
-    var centro = percurso.scrollTop + percurso.clientHeight / 2;
-    var distancia = function (li) {
-      return Math.abs(li.offsetTop + li.offsetHeight / 2 - centro);
-    };
-    var melhor = 0;
-    for (var i = 1; i < entradas.length; i++) {
-      if (distancia(entradas[i]) < distancia(entradas[melhor])) melhor = i;
-    }
-    return melhor;
+  function updateCreateBook() {
+    var button = $('create-book');
+    var ready = book.length >= TOTAL;
+    button.hidden = book.length === 0;
+    button.disabled = !ready;
+    // Once enabled it gets the keywords' shimmer effect
+    if (ready && !button.classList.contains('shimmering')) restartShimmer(button);
+    button.classList.toggle('shimmering', ready);
+    $('create-book-status').textContent = book.length === 0 ? '' : ready
+      ? 'All ' + TOTAL + ' citations selected. Create Book is now available.'
+      : book.length + ' of ' + TOTAL + ' citations selected.';
+  }
+
+  // ---------- Dotted line joining the selected words and excerpts ----------
+
+  // Centres of the chosen words and excerpts, in the list's content space (scroll included)
+  var trailPoints = [];
+
+  /**
+   * Draws a straight dotted line through the centre of every chosen word or excerpt, in the
+   * order in which they were selected. When the last of the 25 citations has been selected, it
+   * also runs from the last one to the Create Book button, so the reader is led there. The SVG sits behind the scrolling list and the bottom bar, so the line
+   * always runs behind the text.
+   */
+  function drawTrailLine() {
+    var trail = $('trail');
+    if ($('reading').hidden) return;
+    var base = trail.getBoundingClientRect();
+    var scrollTop = trail.scrollTop;
+    trailPoints = [].map.call(trail.querySelectorAll('.keyword.chosen'), function (c) {
+      var r = c.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top + scrollTop };
+    });
+    followScroll();
   }
 
   /**
-   * As setas ficam fixas (não fazem scroll) e aparecem a partir da 2.ª citação.
-   * Desativa a de cima na 1.ª citação e a de baixo na última.
+   * Keeps the line aligned with the list while it scrolls. The chosen items move with the
+   * list, but the Create Book button is fixed, so its end of the line is recomputed here.
    */
-  function atualizarSetas() {
-    var n = $('percurso').children.length;
-    $('setas').hidden = n < 2;
-    if (n < 2) return;
-    var i = indiceAtual();
-    $('seta-cima').disabled = i <= 0;
-    $('seta-baixo').disabled = i >= n - 1;
+  function followScroll() {
+    var trail = $('trail');
+    var scrollTop = trail.scrollTop;
+    var points = trailPoints.slice();
+    var button = $('create-book');
+    // Only once the last citation is in (Create Book enabled) does the line reach the button
+    if (points.length && !button.disabled) {
+      var base = trail.getBoundingClientRect();
+      var r = button.getBoundingClientRect();
+      points.push({ x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top + scrollTop });
+    }
+    $('trail-line').setAttribute('points', points.length > 1 ? points.map(function (p) {
+      return p.x.toFixed(1) + ',' + p.y.toFixed(1);
+    }).join(' ') : '');
+    $('trail-lines-group').setAttribute('transform', 'translate(0 ' + -scrollTop + ')');
   }
 
-  var setasPendentes = false;
-  function aoRolar() {
-    if (setasPendentes) return;
-    setasPendentes = true;
-    window.requestAnimationFrame(function () {
-      setasPendentes = false;
-      atualizarSetas();
-    });
-  }
+  // ---------- Book: preview and printing ----------
 
-  /** Vai para a citação anterior (-1) ou seguinte (+1) à que está no centro do ecrã. */
-  function irPara(passo) {
-    var entradas = $('percurso').children;
-    var destino = entradas[indiceAtual() + passo];
-    if (destino) rolarPara(destino, true);
-  }
+  /** Builds the book's A5 pages in the given container (preview or print). */
+  function buildBook(container) {
+    container.textContent = '';
+    if (book.length === 0) return;
+    var page = 2;
 
-  // ---------- Livro: preview e impressão ----------
+    // Page 1, cover: the title only, on black
+    container.appendChild(el('section', { class: 'page cover' }, el('p', { class: 'cover-title', text: 'Untitled' })));
 
-  /** Gera as páginas A5 do livro no contentor dado (preview ou impressão). */
-  function montarLivro(contentor) {
-    contentor.textContent = '';
-    if (livro.length === 0) return;
-    var fontes = numerarFontes(livro);
-    var pagina = 1;
+    // Page 2: the clouds image over the whole page, with the subtitle
+    container.appendChild(el('section', { class: 'page page-clouds' }, el(
+          'p',
+          { class: 'clouds-subtitle' },
+          SUBTITLE_LINES.map(function (line) {
+            return el('span', { text: line });
+          })
+        )));
 
-    // Capa: título e data
-    contentor.appendChild(
-      el('section', { class: 'pagina capa' }, [
-        el('div', null, [
-          el('p', { class: 'capa-titulo', text: 'Untitled' }),
-          el('p', { class: 'capa-subtitulo', text: SUBTITULO })
-        ]),
-        el('p', { class: 'capa-data', text: dataHoje() })
-      ])
-    );
-
-    // Uma citação por página
-    livro.forEach(function (e) {
-      pagina++;
-      var q = motor.quote(e.id);
-      contentor.appendChild(
-        el('section', { class: 'pagina pagina-citacao' }, [
-          el('blockquote', { class: 'pag-texto' }, el('p', { text: q.text })),
-          el('footer', { class: 'pag-rodape' }, [
-            el('p', { class: 'pag-nota', text: '[' + fontes.numeros[q.source] + '] ' + q.source }),
-            el('p', { class: 'pag-numero', text: String(pagina) })
+    // One citation per page
+    book.forEach(function (e, i) {
+      page++;
+      var q = engine.quote(e.id);
+      container.appendChild(
+        el('section', { class: 'page page-quotation' }, [
+          el('blockquote', { class: 'page-text' }, el('p', { text: q.text })),
+          el('footer', { class: 'page-footer' }, [
+            el('p', { class: 'page-note' }, noteFor(book, i)),
+            el('p', { class: 'page-number', text: String(page) })
           ])
         ])
       );
     });
 
-    // Referências
-    pagina++;
-    contentor.appendChild(
-      el('section', { class: 'pagina pagina-referencias' }, [
-        el('h2', { text: 'References' }),
-        el(
-          'ol',
-          { class: 'pag-referencias' },
-          fontes.lista.map(function (f, i) {
-            return el('li', { text: '[' + (i + 1) + '] ' + f });
-          })
-        ),
-        el('footer', { class: 'pag-rodape' }, el('p', { class: 'pag-numero', text: String(pagina) }))
+    // Bibliography of the sources used in this book
+    page++;
+    container.appendChild(
+      el('section', { class: 'page page-references' }, [
+        el('h2', { text: 'Bibliography' }),
+        el('ul', { class: 'references-list' }, bibliography(bookQuotes(book))),
+        el('footer', { class: 'page-footer' }, el('p', { class: 'page-number', text: String(page) }))
       ])
     );
   }
 
-  function terminar() {
-    if (livro.length < MIN_LIVRO) return;
-    var preview = $('livro-preview');
-    montarLivro(preview);
-    $('continuar').disabled = livro.length >= TOTAL;
-    mostrarEcra('fim');
+  function createBook() {
+    if (book.length < TOTAL) return;
+    var preview = $('book-preview');
+    buildBook(preview);
+    showScreen('book');
     preview.scrollTop = 0;
   }
 
-  function continuar() {
-    if (livro.length === 0) return;
-    mostrarEcra('leitura');
-    ajustarEspacos();
-    var ultima = $('percurso').lastElementChild;
-    if (ultima) rolarPara(ultima, false);
-    atualizarSetas();
+  /** Back arrow: returns to the reading screen, at the last citation. */
+  function backToReading() {
+    if (book.length === 0) return;
+    showScreen('reading');
+    adjustSpacing();
+    var last = $('trail').lastElementChild;
+    if (last) scrollToEntry(last, false);
+    drawTrailLine();
   }
 
-  function novoLivro() {
-    if (livro.length && !window.confirm('Start a new book? The current book will be lost.')) return;
-    livro = [];
-    cancelarChaves();
-    $('percurso').textContent = '';
-    $('livro-preview').textContent = '';
-    $('livro-impressao').textContent = '';
-    atualizarSetas();
-    mostrarEcra('inicio');
-    montarInicio();
-    mostrarPalavras();
+  function newBook() {
+    if (book.length && !window.confirm('Start a new book? The current book will be lost.')) return;
+    book = [];
+    $('trail').textContent = '';
+    trailPoints = [];
+    $('trail-line').setAttribute('points', '');
+    $('book-preview').textContent = '';
+    $('book-print').textContent = '';
+    updateCreateBook();
+    showScreen('start');
+    buildStart();
+    showWords();
   }
 
-  function prepararImpressao() {
-    montarLivro($('livro-impressao'));
+  function preparePrint() {
+    buildBook($('book-print'));
   }
 
-  function imprimir() {
-    prepararImpressao();
+  function print() {
+    preparePrint();
     window.print();
   }
 
-  // ---------- About ----------
+  // ---------- About: the quotation-mark icon opens and closes it ----------
 
-  function montarSobre() {
-    var lista = $('sobre-referencias');
-    lista.textContent = '';
-    var fontes = [];
-    data.quotes.forEach(function (q) {
-      if (fontes.indexOf(q.source) < 0) fontes.push(q.source);
+  function buildAbout() {
+    var list = $('about-references');
+    list.textContent = '';
+    bibliography(data.quotes).forEach(function (li) {
+      list.appendChild(li);
     });
-    fontes
-      .sort(function (a, b) {
-        return a.localeCompare(b, 'en');
-      })
-      .forEach(function (f) {
-        lista.appendChild(el('li', { text: f }));
-      });
   }
 
-  function abrirSobre() {
-    var d = $('sobre');
-    if (typeof d.showModal === 'function') d.showModal();
-    else d.setAttribute('open', '');
+  function aboutIsOpen() {
+    return !$('about').hidden;
   }
 
-  function fecharSobre() {
-    var d = $('sobre');
-    if (typeof d.close === 'function') d.close();
-    else d.removeAttribute('open');
+  function setAbout(open) {
+    var toggle = $('about-toggle');
+    $('about').hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Close About' : 'About');
+    // While the overlay is open, the rest of the page cannot be reached (the icon stays available)
+    ['content', 'bottombar'].forEach(function (id) {
+      if (open) $(id).setAttribute('inert', '');
+      else $(id).removeAttribute('inert');
+    });
+    if (open) {
+      var panel = $('about').querySelector('.about-panel');
+      panel.scrollTop = 0;
+      panel.focus({ preventScroll: true });
+    } else {
+      toggle.focus({ preventScroll: true });
+    }
   }
 
-  // ---------- Ligações ----------
+  function toggleAbout() {
+    setAbout(!aboutIsOpen());
+  }
 
-  $('imprimir').addEventListener('click', imprimir);
-  $('continuar').addEventListener('click', continuar);
-  $('novo').addEventListener('click', novoLivro);
-  $('percurso').addEventListener('click', aoEscolherChave);
-  $('percurso').addEventListener('keydown', aoEscolherChave);
-  $('seta-cima').addEventListener('click', function () {
-    irPara(-1);
-  });
-  $('seta-baixo').addEventListener('click', function () {
-    irPara(1);
-  });
-  $('percurso').addEventListener('scroll', aoRolar, { passive: true });
+  // ---------- Wiring ----------
+
+  $('print').addEventListener('click', print);
+  $('back').addEventListener('click', backToReading);
+  $('new-book').addEventListener('click', newBook);
+  $('create-book').addEventListener('click', createBook);
+  $('trail').addEventListener('click', onKeywordChoice);
+  $('trail').addEventListener('keydown', onKeywordChoice);
+  $('trail').addEventListener('scroll', followScroll, { passive: true });
   window.addEventListener('resize', function () {
-    ajustarEspacos();
-    aoRolar();
-    clearTimeout(tempoResize);
-    tempoResize = setTimeout(distribuirPalavras, 150);
+    adjustSpacing();
+    drawTrailLine();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(scatterWords, 150);
   });
-  $('comecar').addEventListener('click', comecarLivro);
-  $('inicio').addEventListener('click', saltarIntro);
+  $('explore').addEventListener('click', explore);
+  $('start').addEventListener('click', skipIntro);
   document.addEventListener('keydown', function (ev) {
-    if (!$('inicio').hidden) saltarIntro(ev);
+    if (ev.key === 'Escape' && aboutIsOpen()) {
+      setAbout(false);
+      return;
+    }
+    if (!$('start').hidden) skipIntro(ev);
   });
-  // As fontes mudam a altura das citações: recalcula quando acabarem de carregar
+  // Fonts change the height of the citations: recompute once they have loaded
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
-      ajustarEspacos();
-      distribuirPalavras();
+      adjustSpacing();
+      scatterWords();
+      drawTrailLine();
     });
   }
-  $('abrir-sobre').addEventListener('click', abrirSobre);
-  $('fechar-sobre').addEventListener('click', fecharSobre);
-  // Fechar o About ao clicar fora da caixa
-  $('sobre').addEventListener('click', function (ev) {
-    if (ev.target === ev.currentTarget) fecharSobre();
+  $('about-toggle').addEventListener('click', toggleAbout);
+  // Clicking outside the panel also closes the About overlay
+  $('about').addEventListener('click', function (ev) {
+    if (ev.target === ev.currentTarget) setAbout(false);
   });
-  // Também com Cmd/Ctrl+P: as páginas do livro são geradas antes de imprimir
-  window.addEventListener('beforeprint', prepararImpressao);
+  // Also with Cmd/Ctrl+P: the book pages are generated before printing
+  window.addEventListener('beforeprint', preparePrint);
 
-  montarInicio();
-  montarSobre();
-  mostrarEcra('inicio');
-  iniciarIntro();
+  buildStart();
+  buildAbout();
+  updateCreateBook();
+  showScreen('start');
+  startIntro();
 })();

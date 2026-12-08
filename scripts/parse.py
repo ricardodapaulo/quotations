@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""Converte untitled_web.md em data/citacoes.json e data/citacoes.js.
+"""Converts untitled_web.md into data/quotations.json and data/quotations.js.
 
-Uso:  python3 scripts/parse.py
+Usage:  python3 scripts/parse.py
 
-O markdown é a única fonte de dados. Este script só lê, valida e converte:
-não altera, não reordena e não inventa citações nem palavras-chave.
-Os blocos "::: print" (capítulos e secções do PDF) são ignorados de propósito.
+The markdown is the single source of data. This script only reads, validates and converts:
+it never changes, reorders or invents quotations or keywords.
+The "::: print" blocks (chapters and sections of the PDF) are ignored on purpose.
 
-Se alguma validação falhar, o script lista todos os erros e termina com
-código 1, sem escrever ficheiros.
+The markdown itself is written in Portuguese, so the markers matched below
+("palavras-chave", "traducao", "nota", "no texto:", ...) are part of the data format.
+
+If any validation fails, the script lists every error and exits with
+code 1, without writing any file.
 """
 
 import json
@@ -18,8 +21,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE = ROOT / "untitled_web.md"
-OUT_JSON = ROOT / "data" / "citacoes.json"
-OUT_JS = ROOT / "data" / "citacoes.js"
+OUT_JSON = ROOT / "data" / "quotations.json"
+OUT_JS = ROOT / "data" / "quotations.js"
 
 EXPECTED_QUOTES = 25
 EXPECTED_KEYWORDS = 24
@@ -31,17 +34,18 @@ SPEAKER_RE = re.compile(r"\(citando ([^)]+)\)")
 KEYWORD_RE = re.compile(r"^(.+?) \((\d\.º), (\d(?:\.\d)?)\)$")
 # "- Intelligence — no texto: <u>**“intelligence”**</u> / <u>**«inteligência»**</u>"
 IN_TEXT_RE = re.compile(r"^- (.+?) — no texto: .*?“(.+?)”")
-# "- Critique — não aparece no texto; identificável em: <u>“excerto EN”</u> / <u>«excerto PT»</u>"
+# "- Critique — não aparece no texto; identificável em: <u>“EN excerpt”</u> / <u>«PT excerpt»</u>"
 EXCERPT_RE = re.compile(r"^- (.+?) — não aparece no texto; identificável em: <u>“(.+?)”</u>")
 UNDERLINE_RE = re.compile(r"</?u>|\*\*")
-# Trecho marcado no texto: <u>**palavra**</u> (a palavra aparece) ou <u>excerto</u>
+# Span marked in the text: <u>**word**</u> (the word appears) or <u>excerpt</u>
 MARK_RE = re.compile(r"<u>(\*\*)?(.+?)(?:\*\*)?</u>")
-NOTE_RE = re.compile(r"^(.+?)\. (\d{4})\. (.+)$")
+# Chicago bibliography entry: "Surname, Name. Title. … Year. …"
+BIB_RE = re.compile(r"^[^,.]+, [^.]+\. ")
 VOCAB_RE = re.compile(r"^Vocabulário \((\d+)\): (.+)$", re.MULTILINE)
 
 
 def split_quote_sections(text):
-    """Divide o markdown em blocos, um por citação (do '### Qnn' ao seguinte)."""
+    """Splits the markdown into blocks, one per quotation (from '### Qnn' to the next)."""
     sections = []
     current = None
     for line in text.splitlines():
@@ -49,25 +53,25 @@ def split_quote_sections(text):
             current = [line]
             sections.append(current)
         elif line.startswith("## ") and current is not None:
-            current = None  # p. ex. "## Referências completas" fecha a última citação
+            current = None  # e.g. "## Referências completas" closes the last quotation
         elif current is not None:
             current.append(line)
     return sections
 
 
 def parse_section(lines, errors):
-    """Lê uma citação. Os erros de formato vão para a lista errors."""
+    """Reads one quotation. Format errors are appended to errors."""
     heading = lines[0]
     m = HEADING_RE.match(heading)
     if not m:
-        errors.append(f"Título com formato inesperado: {heading!r}")
+        errors.append(f"Unexpected heading format: {heading!r}")
         return None
     qid, heading_author, year = m.group(1), m.group(2), int(m.group(3))
     speaker_match = SPEAKER_RE.search(heading_author)
 
-    blocks = {}       # conteúdo dos blocos ::: nome ... :::
-    quote_lines = []  # linhas começadas por "> "
-    evidence = {}     # palavra -> ("termos", [formas]) ou ("excerto", texto)
+    blocks = {}       # contents of the ::: name ... ::: blocks
+    quote_lines = []  # lines starting with "> "
+    evidence = {}     # keyword -> ("term", text) or ("excerpt", text)
     block_name = None
     block_lines = []
 
@@ -87,22 +91,22 @@ def parse_section(lines, errors):
             continue
         ev = IN_TEXT_RE.match(line)
         if ev:
-            evidence[ev.group(1).strip()] = ("termos", ev.group(2).strip())
+            evidence[ev.group(1).strip()] = ("term", ev.group(2).strip())
             continue
         ev = EXCERPT_RE.match(line)
         if ev:
-            evidence[ev.group(1).strip()] = ("excerto", ev.group(2))
+            evidence[ev.group(1).strip()] = ("excerpt", ev.group(2))
 
     if block_name is not None:
-        errors.append(f"{qid}: o bloco '::: {block_name}' não foi fechado com ':::'")
+        errors.append(f"{qid}: block '::: {block_name}' was not closed with ':::'")
 
-    for required in ("palavras-chave", "traducao", "nota"):
+    for required in ("palavras-chave", "traducao", "nota", "nota-curta", "bibliografia"):
         if not blocks.get(required):
-            errors.append(f"{qid}: falta o bloco '::: {required}'")
+            errors.append(f"{qid}: missing block '::: {required}'")
     if not quote_lines:
-        errors.append(f"{qid}: falta o texto original (linha começada por '> ')")
+        errors.append(f"{qid}: missing original text (line starting with '> ')")
 
-    # Texto limpo + trechos marcados (<u>…</u>) com as suas posições no texto limpo
+    # Clean text + marked spans (<u>…</u>) with their positions in the clean text
     raw = " ".join(quote_lines)
     text_parts, marks, pos, last = [], [], 0, 0
     for m in MARK_RE.finditer(raw):
@@ -116,17 +120,20 @@ def parse_section(lines, errors):
         last = m.end()
     text_parts.append(UNDERLINE_RE.sub("", raw[last:]))
     text = "".join(text_parts)
-    source = blocks.get("nota", "")
-
-    # Autor e ano tirados da nota bibliográfica ("Apelido, Nome. Ano. Título")
-    author = None
-    note = NOTE_RE.match(source)
-    if note:
-        author = note.group(1)
-        if int(note.group(2)) != year:
-            errors.append(f"{qid}: o ano do título ({year}) não coincide com o da nota ({note.group(2)})")
-    elif source:
-        errors.append(f"{qid}: a nota não segue o formato 'Apelido, Nome. Ano. Título': {source!r}")
+    # Notes follow the Chicago Manual of Style (notes and bibliography):
+    # full note on the first citation of a source, shortened note afterwards,
+    # and one bibliography entry per source. *…* marks italics.
+    note = blocks.get("nota", "")
+    note_short = blocks.get("nota-curta", "")
+    bibliography = blocks.get("bibliografia", "")
+    author = SPEAKER_RE.sub("", heading_author).strip()
+    for name, value in (("nota", note), ("nota-curta", note_short), ("bibliografia", bibliography)):
+        if value and (not value.endswith((".", ".”")) or value.count("*") % 2):
+            errors.append(f"{qid}: '::: {name}' must end with a full stop and close every *italic*: {value!r}")
+    if note and str(year) not in note:
+        errors.append(f"{qid}: heading year ({year}) does not appear in the note")
+    if bibliography and (str(year) not in bibliography or not BIB_RE.match(bibliography)):
+        errors.append(f"{qid}: bibliography entry should read 'Surname, Name. Title. … {year}': {bibliography!r}")
 
     keywords = []
     raw_keywords = blocks.get("palavras-chave", "")
@@ -134,7 +141,7 @@ def parse_section(lines, errors):
     for part in parts:
         km = KEYWORD_RE.match(part)
         if not km:
-            errors.append(f"{qid}: palavra-chave com formato inesperado: {part!r}")
+            errors.append(f"{qid}: unexpected keyword format: {part!r}")
             continue
         keywords.append({"k": km.group(1), "place": km.group(2), "w": float(km.group(3))})
 
@@ -145,7 +152,9 @@ def parse_section(lines, errors):
         "speaker": speaker_match.group(1).strip() if speaker_match else None,
         "text": text,
         "text_pt": UNDERLINE_RE.sub("", blocks.get("traducao", "")),
-        "source": source,
+        "note": note,
+        "note_short": note_short,
+        "bibliography": bibliography,
         "keywords": keywords,
         "_evidence": evidence,
         "_marks": marks,
@@ -153,22 +162,22 @@ def parse_section(lines, errors):
 
 
 def locate_spans(q, evidence, errors):
-    """Guarda em cada palavra-chave o trecho do texto onde ela é clicável, a partir das marcas
-    do markdown: <u>**palavra**</u> quando a palavra aparece, <u>excerto</u> quando não aparece.
-    Resultado: k["found"], k["evidence"], k["start"], k["end"]. Cada marca serve uma só palavra."""
+    """Stores, in each keyword, the span of the text where it is clickable, taken from the
+    markdown marks: <u>**word**</u> when the word appears, <u>excerpt</u> when it does not.
+    Result: k["found"], k["evidence"], k["start"], k["end"]. Each mark serves one keyword only."""
     text = q["text"]
     if any(ord(c) > 0xFFFF for c in text):
-        errors.append(f"{q['id']}: o texto tem caracteres fora do BMP; as posições não coincidiriam com o JavaScript.")
+        errors.append(f"{q['id']}: text has characters outside the BMP; positions would not match JavaScript.")
         return
     marks = q["_marks"]
     used = set()
     for k in q["keywords"]:
         ev = evidence.get(k["k"])
         if ev is None:
-            errors.append(f"{q['id']}: falta a justificação de {k['k']}.")
+            errors.append(f"{q['id']}: missing evidence for {k['k']}.")
             continue
         kind, value = ev
-        found = kind == "termos"
+        found = kind == "term"
         match = None
         for i, m in enumerate(marks):
             if i in used or m["bold"] != found:
@@ -178,75 +187,83 @@ def locate_spans(q, evidence, errors):
                 match = i
                 break
         if match is None:
-            como = "a negrito e sublinhada (<u>**…**</u>)" if found else "sublinhado (<u>…</u>)"
-            errors.append(f"{q['id']}: {k['k']} — “{value}” não está marcado {como} no texto original em inglês.")
+            how = "bold and underlined (<u>**…**</u>)" if found else "underlined (<u>…</u>)"
+            errors.append(f"{q['id']}: {k['k']} — “{value}” is not marked {how} in the original English text.")
             continue
         used.add(match)
         m = marks[match]
         k.update(found=found, evidence=m["text"], start=m["start"], end=m["end"])
     for i, m in enumerate(marks):
         if i not in used:
-            errors.append(f"{q['id']}: trecho marcado no texto sem palavra-chave correspondente: “{m['text']}”")
+            errors.append(f"{q['id']}: marked span with no matching keyword: “{m['text']}”")
 
     extra = set(evidence) - {k["k"] for k in q["keywords"]}
     if extra:
-        errors.append(f"{q['id']}: justificação para palavra que não é desta citação: {', '.join(sorted(extra))}")
+        errors.append(f"{q['id']}: evidence for a keyword that is not in this quotation: {', '.join(sorted(extra))}")
 
 
 def validate(quotes, vocabulary, errors):
-    # 1. Exatamente 25 citações, com ids únicos
+    # 1. Exactly 25 quotations, with unique ids
     if len(quotes) != EXPECTED_QUOTES:
-        errors.append(f"Esperava {EXPECTED_QUOTES} citações, encontrei {len(quotes)}.")
+        errors.append(f"Expected {EXPECTED_QUOTES} quotations, found {len(quotes)}.")
     ids = [q["id"] for q in quotes]
     duplicated = sorted({i for i in ids if ids.count(i) > 1})
     if duplicated:
-        errors.append(f"Ids repetidos: {', '.join(duplicated)}")
+        errors.append(f"Duplicated ids: {', '.join(duplicated)}")
 
     usage = {}
     for q in quotes:
         kws = q["keywords"]
-        # 2. Exatamente 3 palavras-chave, com pesos 1.0, 0.8, 0.6 por esta ordem
+        # 2. Exactly 3 keywords, with weights 1.0, 0.8, 0.6 in this order
         if len(kws) != 3:
-            errors.append(f"{q['id']}: esperava 3 palavras-chave, encontrei {len(kws)}.")
+            errors.append(f"{q['id']}: expected 3 keywords, found {len(kws)}.")
         weights = [k["w"] for k in kws]
         places = [k["place"] for k in kws]
         if len(kws) == 3 and (weights != EXPECTED_WEIGHTS or places != EXPECTED_PLACES):
             errors.append(
-                f"{q['id']}: pesos/lugares {list(zip(places, weights))} em vez de 1.º 1.0, 2.º 0.8, 3.º 0.6."
+                f"{q['id']}: places/weights {list(zip(places, weights))} instead of 1st 1.0, 2nd 0.8, 3rd 0.6."
             )
         names = [k["k"] for k in kws]
         if len(set(names)) != len(names):
-            errors.append(f"{q['id']}: palavra-chave repetida na mesma citação ({', '.join(names)}).")
+            errors.append(f"{q['id']}: keyword repeated in the same quotation ({', '.join(names)}).")
 
-        # 5. Cada palavra-chave tem um trecho no texto original (a própria palavra ou o
-        #    excerto sublinhado), e os trechos de uma citação não se sobrepõem.
+        # 5. Every keyword has a span in the original text (the word itself or the
+        #    underlined excerpt), and the spans of one quotation do not overlap.
         evidence = q["_evidence"]
         locate_spans(q, evidence, errors)
         for k in kws:
             usage.setdefault(k["k"], []).append(q["id"])
 
-    # 3. 24 palavras-chave diferentes (e as mesmas do vocabulário declarado no markdown)
+    # 3. 24 distinct keywords (and the same as the vocabulary declared in the markdown)
     if len(usage) != EXPECTED_KEYWORDS:
-        errors.append(f"Esperava {EXPECTED_KEYWORDS} palavras-chave diferentes, encontrei {len(usage)}.")
+        errors.append(f"Expected {EXPECTED_KEYWORDS} distinct keywords, found {len(usage)}.")
     if vocabulary is not None and set(vocabulary) != set(usage):
         missing = sorted(set(vocabulary) - set(usage))
         unknown = sorted(set(usage) - set(vocabulary))
         if missing:
-            errors.append(f"No vocabulário mas em nenhuma citação: {', '.join(missing)}")
+            errors.append(f"In the vocabulary but in no quotation: {', '.join(missing)}")
         if unknown:
-            errors.append(f"Em citações mas não no vocabulário: {', '.join(unknown)}")
+            errors.append(f"In quotations but not in the vocabulary: {', '.join(unknown)}")
 
-    # 4. Cada palavra-chave aparece em pelo menos 2 citações
+    # 4. Every keyword appears in at least 2 quotations
     for k, qs in sorted(usage.items()):
         if len(qs) < 2:
-            errors.append(f"A palavra {k} só aparece em {len(qs)} citação ({', '.join(qs)}).")
+            errors.append(f"Keyword {k} appears in only {len(qs)} quotation ({', '.join(qs)}).")
+
+    # 6. A source has a single bibliography entry
+    by_author = {}
+    for q in quotes:
+        by_author.setdefault((q["author"], q["year"]), set()).add(q["bibliography"])
+    for (author, year), entries in sorted(by_author.items()):
+        if len(entries) > 1:
+            errors.append(f"{author} {year}: different bibliography entries for the same source.")
 
     return usage
 
 
 def main():
     if not SOURCE.exists():
-        sys.exit(f"Erro: não encontrei {SOURCE.name} na pasta do projeto.")
+        sys.exit(f"Error: {SOURCE.name} not found in the project folder.")
     text = SOURCE.read_text(encoding="utf-8")
     errors = []
 
@@ -255,13 +272,13 @@ def main():
     if vocab_match:
         vocabulary = [v.strip() for v in vocab_match.group(2).split(",")]
         if len(vocabulary) != int(vocab_match.group(1)):
-            errors.append(f"A linha do vocabulário diz {vocab_match.group(1)} mas lista {len(vocabulary)} palavras.")
+            errors.append(f"The vocabulary line says {vocab_match.group(1)} but lists {len(vocabulary)} keywords.")
 
     quotes = [q for q in (parse_section(s, errors) for s in split_quote_sections(text)) if q]
     usage = validate(quotes, vocabulary, errors)
 
     if errors:
-        print(f"✗ {len(errors)} erro(s) em {SOURCE.name}. Nada foi escrito.\n", file=sys.stderr)
+        print(f"✗ {len(errors)} error(s) in {SOURCE.name}. Nothing was written.\n", file=sys.stderr)
         for e in errors:
             print(f"  - {e}", file=sys.stderr)
         sys.exit(1)
@@ -270,19 +287,19 @@ def main():
         del q["_evidence"]
         del q["_marks"]
         for k in q["keywords"]:
-            del k["place"]  # o lugar está implícito na ordem (1.º, 2.º, 3.º)
+            del k["place"]  # the place is implicit in the order (1st, 2nd, 3rd)
 
     data = {"keywords": sorted(usage, key=str.casefold), "quotes": quotes}
     payload = json.dumps(data, ensure_ascii=False, indent=2)
     OUT_JSON.parent.mkdir(exist_ok=True)
     OUT_JSON.write_text(payload + "\n", encoding="utf-8")
-    # Versão em script para a app abrir com duplo clique (file:// bloqueia fetch)
+    # Script version so the app opens with a double click (file:// blocks fetch)
     OUT_JS.write_text(
-        "// Gerado por scripts/parse.py — não editar à mão.\n"
-        f"window.CITACOES = {payload};\n",
+        "// Generated by scripts/parse.py — do not edit by hand.\n"
+        f"window.QUOTATIONS = {payload};\n",
         encoding="utf-8",
     )
-    print(f"✓ {len(quotes)} citações, {len(usage)} palavras-chave. Escrito:")
+    print(f"✓ {len(quotes)} quotations, {len(usage)} keywords. Written:")
     print(f"  {OUT_JSON.relative_to(ROOT)}\n  {OUT_JS.relative_to(ROOT)}")
 
 
