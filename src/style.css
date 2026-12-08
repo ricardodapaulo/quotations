@@ -7,9 +7,6 @@
   --white: #fff;
   --white-80: rgba(255, 255, 255, 0.8);  /* title, icons, outlines */
   --white-40: rgba(255, 255, 255, 0.4);  /* bottom bar subtitle, disabled Create Book */
-  --line: rgba(255, 255, 255, 0.25);
-  --pill-fill: #d9d9d9;                  /* primary button */
-  --pill-text: #2b2b2b;
   --overlay: rgba(0, 0, 0, 0.5);
 
   --roboto: "Roboto", "Helvetica Neue", Arial, sans-serif;
@@ -46,25 +43,48 @@ body {
 
 /* Moving background image: a visible zoom (100% ↔ 115%) with a blur that follows it
  * (sharp when zoomed out, blurred when zoomed in), in a slow, continuous back-and-forth of
- * 18 s each way. At full zoom the blurred edges sit outside the screen, so no dark rim shows.
- * The 50% overlay above keeps the text readable throughout. */
+ * 18 s each way. The 50% overlay above keeps the text readable throughout.
+ *
+ * Performance: an animated filter: blur() is recomputed on every frame and fights with the
+ * scrolling (stutter, torn image, transparent edges). Instead, a pre-blurred copy of the image
+ * (assets/background-blur.jpg) fades in over the sharp one. Only transform and opacity are
+ * animated, which the GPU composites without repainting. */
 .background {
   position: fixed;
   inset: 0;
   z-index: 0;
-  background: url("../assets/background.png") center / cover no-repeat;
-  animation: breathe 18s ease-in-out infinite alternate;
-  will-change: transform, filter;
+  overflow: hidden;
   pointer-events: none;
+  animation: breathe 18s ease-in-out infinite alternate;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.background::before,
+.background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("../assets/background.png") center / cover no-repeat;
+}
+.background::after {
+  background-image: url("../assets/background-blur.jpg");
+  opacity: 0;
+  animation: blur-in 18s ease-in-out infinite alternate;
+  will-change: opacity;
 }
 
 @keyframes breathe {
-  from { transform: scale(1);   filter: blur(0); }
-  to   { transform: scale(1.15); filter: blur(5px); }
+  from { transform: scale(1); }
+  to   { transform: scale(1.15); }
+}
+@keyframes blur-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .background { animation: none; }
+  .background,
+  .background::after { animation: none; }
 }
 
 /* 50% overlay between the background image and the content */
@@ -146,8 +166,8 @@ button { font: inherit; color: inherit; }
   transition: color 0.15s;
 }
 .about-button svg { display: block; }
-.about-button:hover,
-.about-button[aria-expanded="true"] { color: var(--white); }
+/* 80% whether About is open or closed; 100% on hover */
+.about-button:hover { color: var(--white); }
 
 /* ---------- Bottom bar (Figma): subtitle on the left, Create Book on the right ---------- */
 
@@ -222,35 +242,33 @@ button { font: inherit; color: inherit; }
   /* No fade: the text passes behind the title at 100%; the top bar has no background */
 }
 
-/* ---------- Buttons (pills) ---------- */
+/* ---------- Book commands: plain words, the same type as Create Book ---------- */
 
-.pill {
+.action-word {
+  position: relative;
+  flex: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
   font-family: var(--roboto);
-  font-weight: 300;
-  font-size: 16px;
-  line-height: 24px;
-  padding: 4px 14px;
-  border: 1px solid var(--white-80);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--white-80);
+  font-weight: 500;
+  font-size: 22px;
+  line-height: 30px;
+  white-space: nowrap;
+  color: var(--white);
+  opacity: 0.8;
   cursor: pointer;
-  transition: background 0.15s, color 0.15s, border-color 0.15s, opacity 0.15s;
+  transition: opacity 0.3s ease;
+  -webkit-tap-highlight-color: transparent;
 }
-.pill:hover:not(:disabled) {
-  background: var(--white-80);
-  border-color: transparent;
-  color: var(--pill-text);
+.action-word:hover { opacity: 1; }
+/* A larger, invisible touch area around each word (still 8px clear of its neighbour) */
+.action-word::after {
+  content: "";
+  position: absolute;
+  inset: -10px -12px;
 }
-.pill:disabled { opacity: 0.35; cursor: default; }
-
-.pill-primary {
-  font-weight: 400;
-  background: var(--pill-fill);
-  border-color: var(--pill-fill);
-  color: var(--pill-text);
-}
-.pill-primary:hover:not(:disabled) { background: var(--white); border-color: var(--white); }
 
 /* ---------- Start ---------- */
 
@@ -354,6 +372,12 @@ button { font: inherit; color: inherit; }
     opacity 1s ease var(--delay, 0s);
 }
 .scattered-word.entering { opacity: 0; }
+/* Start words: the effect runs on a group of 6 words at a time, deeper and faster than on the
+ * citations, so it reads clearly across the screen (the grey still fades in and out over 3s). */
+.keyword.scattered-word.shimmering {
+  --shimmer-grey: #474747;
+  animation-duration: 6s;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .typing-cursor::after { animation: none; }
@@ -366,15 +390,25 @@ button { font: inherit; color: inherit; }
   display: flex;
 }
 
+/* The scrolling area of the reading screen: the line and the list scroll together, so the
+ * line moves exactly with the text (no JavaScript on every scroll step). */
+.trail-scroll {
+  flex: 1;
+  position: relative;
+}
+
 /* Dotted white line (60% opacity) joining the selected words and excerpts, and, once all
  * 25 citations are in, the last one to the Create Book button.
- * It sits under the scrolling list (z-index 0 vs 1), so it always runs behind the text. */
+ * It sits under the list (z-index 0 vs 1), so it always runs behind the text.
+ * Its height is set by app.js to the full scroll height. */
 .trail-lines {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: 0;
   width: 100%;
   height: 100%;
+  overflow: visible;
   pointer-events: none;
 }
 .trail-line {
@@ -388,7 +422,6 @@ button { font: inherit; color: inherit; }
 }
 
 .trail {
-  flex: 1;
   position: relative; /* entries' offsetTop is measured here */
   z-index: 1;
   margin: 0;
@@ -399,7 +432,9 @@ button { font: inherit; color: inherit; }
 .entry { padding: 0 var(--margin); }
 .entry + .entry { margin-top: 120px; }
 .entry:focus { outline: none; }
-.entry.new .entry-body { animation: appear 0.6s ease both; }
+/* A new citation emerges gently: a gradual fade-in with a slight rise, starting just after the
+ * scroll towards it begins */
+.entry.new .entry-body { animation: appear 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
 
 .entry-body {
   max-width: var(--quote-width);
@@ -411,7 +446,7 @@ button { font: inherit; color: inherit; }
 }
 
 @keyframes appear {
-  from { opacity: 0; transform: translateY(8px); }
+  from { opacity: 0; transform: translateY(24px); }
   to { opacity: 1; transform: none; }
 }
 
@@ -491,38 +526,30 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Book: fixed commands + preview ---------- */
 
+/* The preview fills the whole screen and scrolls directly: the pages pass freely behind the
+ * title, the commands and the bottom bar, which stay transparent (no background, blur or mask). */
 .book-screen {
+  position: relative;
   display: flex;
   flex-direction: column;
-  padding-top: var(--topbar-height);
 }
 
+/* Back, Print and New Book: one group centred on the top bar, on the line of the title "Untitled"
+ * (the top bar's 13px top padding and the title's 44px line), 32px between words. */
 .actions {
-  position: relative;
-  flex: none;
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 16px;
-  padding: 32px var(--margin) 8px;
-}
-
-/* Back arrow: on the left of the commands, aligned with the page margin */
-.back-button {
   position: absolute;
-  left: var(--margin);
-  top: 50%;
-  transform: translateY(calc(-50% + 12px)); /* centred on the pills (32px top / 8px bottom padding) */
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--white-80);
-  cursor: pointer;
-  transition: color 0.15s;
+  top: 13px;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  pointer-events: none; /* only the words are clickable */
 }
-.back-button svg { display: block; }
-.back-button:hover { color: var(--white); }
+.actions .action-word { pointer-events: auto; }
 
 .book-preview {
   flex: 1;
@@ -531,7 +558,8 @@ button { font: inherit; color: inherit; }
   flex-direction: column;
   align-items: center;
   gap: 40px;
-  padding: 48px var(--margin) calc(var(--bottombar-height) + 48px);
+  /* Where the first page starts and the last one ends when scrolled to the ends */
+  padding: calc(var(--topbar-height) + 40px) var(--margin) calc(var(--bottombar-height) + 40px);
 }
 
 .book-preview .page {
@@ -650,7 +678,10 @@ button { font: inherit; color: inherit; }
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-  padding: 120px var(--margin) 56px; /* clears the icon at the top */
+  display: flex;
+  flex-direction: column;
+  /* The title sits on the line of the icon (top bar: 13px padding, 44px line; the title's 40px line) */
+  padding: 15px var(--margin) 40px;
   border: 0;
   border-radius: 0;
   background: #181819;
@@ -661,11 +692,10 @@ button { font: inherit; color: inherit; }
   animation: slide-in 0.35s ease both;
 }
 .about-panel:focus { outline: none; }
-.about h2 { margin: 0 0 16px; font-weight: 600; font-size: 24px; line-height: 32px; }
-.about h3 { margin: 32px 0 12px; font-weight: 600; font-size: 16px; line-height: 24px; }
-.about p { margin: 0; font-weight: 300; }
+.about h2 { margin: 0 0 48px; padding-right: 56px; color: var(--white-80); font-weight: 600; font-size: 26px; line-height: 40px; }
+.about h3 { margin: 40px 0 12px; color: var(--white-80); font-weight: 600; font-size: 16px; line-height: 24px; }
+.about p { margin: 0; font-weight: 300; color: rgba(255, 255, 255, 0.6); } /* text: 60% */
 .about p + p { margin-top: 16px; }
-.about strong { font-weight: 600; }
 .about-references {
   margin: 0;
   padding: 0;
@@ -673,9 +703,21 @@ button { font: inherit; color: inherit; }
   font-weight: 300;
   font-size: 14px;
   line-height: 20px;
-  color: var(--white-80);
+  color: rgba(255, 255, 255, 0.6); /* text: 60% */
 }
-.about-references li { margin-bottom: 10px; padding-left: 1.5em; text-indent: -1.5em; }
+.about-references li { margin: 0 0 10px; padding: 0; text-indent: 0; text-align: left; overflow-wrap: anywhere; }
+
+/* Student and academic information: at the very bottom of the panel, discreet */
+.about-credits {
+  margin: auto 0 0;
+  padding-top: 48px;
+  font-weight: 300;
+  font-size: 14px;
+  line-height: 20px;
+  color: rgba(255, 255, 255, 0.2); /* 20% */
+}
+.about .about-credits { margin: auto 0 0; color: rgba(255, 255, 255, 0.2); } /* at the very bottom, 20% */
+.about-credits span { display: block; }
 
 @keyframes fade-in {
   from { opacity: 0; }
@@ -698,13 +740,26 @@ button { font: inherit; color: inherit; }
   .keyword.explore { margin-top: calc(64px - 0.22em); }
   .entry + .entry { margin-top: 80px; }
   .quotation p { font-size: 30px; line-height: 33px; }
-  .actions { padding-top: 24px; gap: 10px; }
-  .book-preview { gap: 24px; padding-top: 32px; }
-  .about-panel { padding-top: 96px; }
+  .action-word { font-size: 14px; line-height: 18px; }
+  .action-word::after { inset: -13px -12px; } /* at least 44px tall to the touch */
+  .book-preview { gap: 24px; padding-top: calc(var(--topbar-height) + 32px); padding-bottom: calc(var(--bottombar-height) + 32px); }
+  /* The panel covers the whole width: the title goes below the top bar (clear of "Untitled") */
+  .about-panel { padding-top: calc(var(--topbar-height) + 24px); }
 }
 
 @media (max-width: 640px) {
   .book-preview .page { zoom: 0.6; }
+}
+/* Very small phones (e.g. 320px wide): the page still fits within the margins */
+@media (max-width: 374px) {
+  .book-preview .page { zoom: 0.5; }
+}
+
+/* Too narrow for the group to sit between the title and the About icon without touching them:
+ * it moves just below the top bar, still centred, with the same spacing. */
+@media (max-width: 520px) {
+  .actions { top: var(--topbar-height); height: 40px; }
+  .book-preview { padding-top: calc(var(--topbar-height) + 40px + 24px); }
 }
 
 /* ---------- Print: A5 book ---------- */

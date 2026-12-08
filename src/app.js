@@ -111,7 +111,7 @@
       trail.style.paddingTop = trail.style.paddingBottom = '';
       return;
     }
-    var visible = trail.clientHeight;
+    var visible = $('trail-scroll').clientHeight;
     if (!visible) return; // hidden screen: adjusted when it is shown again
     var safeBottom = cssNumber('--safe-bottom', 120);
     var first = entries[0].offsetHeight;
@@ -129,13 +129,14 @@
    * If the citation is taller than the free space, aligns it just below the title.
    */
   function scrollToEntry(li, smooth) {
-    var trail = $('trail');
-    var visible = trail.clientHeight;
+    var scroller = $('trail-scroll');
+    var visible = scroller.clientHeight;
     var safe = safeTop();
+    var top = li.offsetTop + $('trail').offsetTop; // the list is the entry's offsetParent
     var target = li.offsetHeight <= visible - 2 * safe
-      ? li.offsetTop + li.offsetHeight / 2 - visible / 2
-      : li.offsetTop - safe;
-    trail.scrollTo({ top: target, behavior: smooth && !reduceMotion() ? 'smooth' : 'auto' });
+      ? top + li.offsetHeight / 2 - visible / 2
+      : top - safe;
+    scroller.scrollTo({ top: target, behavior: smooth && !reduceMotion() ? 'smooth' : 'auto' });
   }
 
   // ---------- Start ----------
@@ -146,12 +147,13 @@
   var PAUSE_PERIOD = 450;     // pause after a full stop
   var PAUSE_COMMA = 220;
   var EXPLORE_DELAY = 1200;   // ms between the end of the text and "Explore"
-  var WORD_TURN = 7000;       // ms during which each start word has the effect (one at a time)
+  var GROUP_SIZE = 6;         // start words that get the effect together (24 words: 4 groups)
+  var GROUP_TURN = 6000;      // ms during which each group has the effect
   var introTimer = null;
   var typing = false;
   var shimmerTimer = null;
-  var shimmerQueue = [];
-  var shimmerWord = null;
+  var shimmerQueue = [];      // groups still to come in this round
+  var shimmerGroup = [];      // the group that has the effect now
   var resizeTimer = null;
 
   function shuffle(list) {
@@ -364,27 +366,44 @@
     setTimeout(showWords, reduceMotion() ? 0 : 600);
   }
 
-  /** The effect moves from word to word, one at a time, in random order. */
+  /** Splits the words into random groups of GROUP_SIZE (new groups every round). The words that
+   * have just had the effect go to the end, so the next group never repeats any of them. */
+  function shimmerGroups(buttons, previous) {
+    var order = shuffle(buttons).sort(function (a, b) {
+      return (previous.indexOf(a) >= 0) - (previous.indexOf(b) >= 0);
+    });
+    var groups = [];
+    for (var i = 0; i < order.length; i += GROUP_SIZE) groups.push(order.slice(i, i + GROUP_SIZE));
+    return groups;
+  }
+
+  /** The effect moves from group to group (6 words at a time), in random order. Within a group the
+   * light sweeps are slightly out of step, so the words do not move in lockstep. */
   function rotateShimmer() {
     var buttons = [].slice.call($('start-words').children);
     if (!buttons.length) return;
-    if (shimmerWord) shimmerWord.classList.remove('shimmering');
-    if (!shimmerQueue.length) {
-      shimmerQueue = shuffle(buttons);
-      if (shimmerQueue[0] === shimmerWord && shimmerQueue.length > 1) shimmerQueue.push(shimmerQueue.shift());
-    }
-    shimmerWord = shimmerQueue.shift();
-    restartShimmer(shimmerWord);
-    shimmerWord.classList.add('shimmering');
-    shimmerTimer = setTimeout(rotateShimmer, WORD_TURN);
+    var previous = shimmerGroup;
+    previous.forEach(function (b) {
+      b.classList.remove('shimmering');
+    });
+    if (!shimmerQueue.length) shimmerQueue = shimmerGroups(buttons, previous);
+    shimmerGroup = shimmerQueue.shift();
+    shimmerGroup.forEach(function (b) {
+      restartShimmer(b);
+      b.style.animationDelay = -(Math.random() * 2).toFixed(2) + 's';
+      b.classList.add('shimmering');
+    });
+    shimmerTimer = setTimeout(rotateShimmer, GROUP_TURN);
   }
 
   function stopShimmerRotation() {
     clearTimeout(shimmerTimer);
     shimmerTimer = null;
     shimmerQueue = [];
-    if (shimmerWord) shimmerWord.classList.remove('shimmering');
-    shimmerWord = null;
+    shimmerGroup.forEach(function (b) {
+      b.classList.remove('shimmering');
+    });
+    shimmerGroup = [];
   }
 
   // ---------- Reading ----------
@@ -406,6 +425,7 @@
 
     showScreen('reading');
     var li = renderEntry(book[book.length - 1], book.length);
+    arrive(li);
     trail.appendChild(li);
     adjustSpacing();
     revealKeywords(li);
@@ -418,9 +438,47 @@
     });
   }
 
+  /**
+   * The new citation fades in while rising slightly (CSS .entry.new). While it arrives, the line
+   * does not reach into it: once it has settled, the line is redrawn to its final position.
+   */
+  function arrive(li) {
+    if (reduceMotion()) return;
+    li.classList.add('arriving');
+    var done = function () {
+      if (!li.classList.contains('arriving')) return;
+      li.classList.remove('arriving');
+      drawTrailLine();
+    };
+    li.addEventListener('animationend', function (ev) {
+      if (ev.target.classList.contains('entry-body')) done();
+    });
+    setTimeout(done, 2000); // in case the animation does not run
+  }
+
+  /**
+   * The word or excerpt of the last citation that connects it to the previous one: the keyword
+   * the reader chose, if the citation has it; otherwise one it shares with the previous citation;
+   * otherwise its main keyword.
+   */
+  function connectingKeyword(q, k) {
+    var ks = q.keywords.map(function (kw) {
+      return kw.k;
+    });
+    if (ks.indexOf(k) >= 0) return k;
+    var prev = book.length > 1 ? engine.quote(book[book.length - 2].id).keywords.map(function (kw) {
+      return kw.k;
+    }) : [];
+    var shared = ks.filter(function (x) {
+      return prev.indexOf(x) >= 0;
+    });
+    return shared.length ? shared[0] : ks[0];
+  }
+
   /** The previous citation stops accepting clicks; the chosen excerpt stays marked. */
   function deactivateKeywords(li, chosen) {
-    li.classList.remove('new');
+    // A fast reader may choose before the citation has fully arrived: it settles at once
+    li.classList.remove('new', 'arriving');
     li.querySelectorAll('.keyword').forEach(function (c) {
       c.classList.add('inactive');
       c.classList.remove('shimmering');
@@ -483,10 +541,19 @@
   function renderEntry(entry, n) {
     var q = engine.quote(entry.id);
     var last = n >= TOTAL;
+    var text = textWithKeywords(q, !last);
+    // Last citation: no more choices, but the word or excerpt that connects it to the previous
+    // one is highlighted and underlined, and the line runs through it on to Create Book
+    if (last) {
+      var k = connectingKeyword(q, entry.k);
+      text.querySelectorAll('.keyword').forEach(function (c) {
+        if (c.getAttribute('data-k') === k) c.classList.add('chosen', 'shimmering');
+      });
+    }
 
     return el('li', { class: 'entry new', tabindex: '-1', 'aria-label': 'Citation chosen by the word ' + entry.k }, [
       el('div', { class: 'entry-body' }, [
-        el('blockquote', { class: 'quotation' }, textWithKeywords(q, !last)),
+        el('blockquote', { class: 'quotation' }, text),
         el('p', { class: 'note' }, noteFor(book.slice(0, n), n - 1))
       ])
     ]);
@@ -515,40 +582,52 @@
   /**
    * Draws a straight dotted line through the centre of every chosen word or excerpt, in the
    * order in which they were selected. When the last of the 25 citations has been selected, it
-   * also runs from the last one to the Create Book button, so the reader is led there. The SVG sits behind the scrolling list and the bottom bar, so the line
-   * always runs behind the text.
+   * also runs from the last one to the Create Book button, so the reader is led there.
+   * The SVG lives inside the scrolling area, behind the list, so the line scrolls together with
+   * the text and always runs behind it. Points are in the coordinates of the scrolled content.
    */
   function drawTrailLine() {
-    var trail = $('trail');
     if ($('reading').hidden) return;
-    var base = trail.getBoundingClientRect();
-    var scrollTop = trail.scrollTop;
-    trailPoints = [].map.call(trail.querySelectorAll('.keyword.chosen'), function (c) {
+    var scroller = $('trail-scroll');
+    var base = scroller.getBoundingClientRect();
+    var scrollTop = scroller.scrollTop;
+    // Not yet inside a citation that is still arriving (it is moving)
+    trailPoints = [].map.call($('trail').querySelectorAll('.entry:not(.arriving) .keyword.chosen'), function (c) {
       var r = c.getBoundingClientRect();
       return { x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top + scrollTop };
     });
-    followScroll();
+    $('trail-lines').style.height = scroller.scrollHeight + 'px';
+    updateLine();
   }
 
   /**
-   * Keeps the line aligned with the list while it scrolls. The chosen items move with the
-   * list, but the Create Book button is fixed, so its end of the line is recomputed here.
+   * Writes the line. The chosen items scroll with the content, but the Create Book button is
+   * fixed, so the last segment (only once Create Book is enabled) is recomputed on scroll.
    */
-  function followScroll() {
-    var trail = $('trail');
-    var scrollTop = trail.scrollTop;
+  function updateLine() {
+    var scroller = $('trail-scroll');
     var points = trailPoints.slice();
     var button = $('create-book');
-    // Only once the last citation is in (Create Book enabled) does the line reach the button
-    if (points.length && !button.disabled) {
-      var base = trail.getBoundingClientRect();
+    if (points.length && !button.disabled && !$('trail').querySelector('.arriving')) {
+      var base = scroller.getBoundingClientRect();
       var r = button.getBoundingClientRect();
-      points.push({ x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top + scrollTop });
+      points.push({ x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top + scroller.scrollTop });
     }
-    $('trail-line').setAttribute('points', points.length > 1 ? points.map(function (p) {
+    var value = points.length > 1 ? points.map(function (p) {
       return p.x.toFixed(1) + ',' + p.y.toFixed(1);
-    }).join(' ') : '');
-    $('trail-lines-group').setAttribute('transform', 'translate(0 ' + -scrollTop + ')');
+    }).join(' ') : '';
+    var line = $('trail-line');
+    if (line.getAttribute('points') !== value) line.setAttribute('points', value);
+  }
+
+  /** On scroll, only the segment to Create Book moves: at most once per frame, and only when it exists. */
+  var lineFrame = 0;
+  function followScroll() {
+    if (lineFrame || $('create-book').disabled || !trailPoints.length) return;
+    lineFrame = window.requestAnimationFrame(function () {
+      lineFrame = 0;
+      updateLine();
+    });
   }
 
   // ---------- Book: preview and printing ----------
@@ -617,6 +696,11 @@
 
   function newBook() {
     if (book.length && !window.confirm('Start a new book? The current book will be lost.')) return;
+    resetBook();
+  }
+
+  /** Clears the book and returns to the start words (choose a word), as at the start of a new book. */
+  function resetBook() {
     book = [];
     $('trail').textContent = '';
     trailPoints = [];
@@ -629,6 +713,7 @@
     showWords();
   }
 
+  /** Printing (or cancelling) keeps the reader on the current screen: only New Book starts a new book. */
   function preparePrint() {
     buildBook($('book-print'));
   }
@@ -637,6 +722,7 @@
     preparePrint();
     window.print();
   }
+
 
   // ---------- About: the quotation-mark icon opens and closes it ----------
 
@@ -683,7 +769,7 @@
   $('create-book').addEventListener('click', createBook);
   $('trail').addEventListener('click', onKeywordChoice);
   $('trail').addEventListener('keydown', onKeywordChoice);
-  $('trail').addEventListener('scroll', followScroll, { passive: true });
+  $('trail-scroll').addEventListener('scroll', followScroll, { passive: true });
   window.addEventListener('resize', function () {
     adjustSpacing();
     drawTrailLine();

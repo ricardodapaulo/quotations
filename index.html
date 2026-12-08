@@ -4,10 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Untitled — A book of citations</title>
+  <!-- Favicon: a black square with square corners -->
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,500&family=Roboto+Condensed:ital,wght@0,300;1,300&family=Roboto:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap">
-  <link rel="stylesheet" href="src/style.css">
+  <link rel="stylesheet" href="src/style.css?v=8">
 </head>
 <body>
   <!-- Background image with a slow zoom and blur; the 50% overlay sits on top -->
@@ -39,21 +43,20 @@
       <!-- Reading: the chosen citations stack in a vertical scroll -->
       <section id="reading" class="screen reading-screen" aria-label="Reading" hidden>
         <!-- Dotted line joining the selected words and excerpts, drawn behind the text -->
-        <svg id="trail-lines" class="trail-lines" aria-hidden="true" focusable="false">
-          <g id="trail-lines-group"><polyline id="trail-line" class="trail-line" points=""/></g>
-        </svg>
-        <ol id="trail" class="trail scroll"></ol>
+        <div id="trail-scroll" class="trail-scroll scroll">
+          <svg id="trail-lines" class="trail-lines" aria-hidden="true" focusable="false">
+            <polyline id="trail-line" class="trail-line" points=""/>
+          </svg>
+          <ol id="trail" class="trail"></ol>
+        </div>
       </section>
 
-      <!-- Book: fixed commands with the page preview below -->
+      <!-- Book: fixed commands (plain words, the same type as Create Book) with the page preview below -->
       <section id="book" class="screen book-screen" aria-label="Your book" hidden>
         <div class="actions">
-          <!-- Back to the citations: an arrow only (heroicons arrow-long-left) -->
-          <button type="button" id="back" class="back-button" aria-label="Back to the citations">
-            <svg width="40" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" preserveAspectRatio="xMinYMid meet"><path fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M6.75 15.75L3 12m0 0l3.75-3.75M3 12h18"/></svg>
-          </button>
-          <button type="button" id="print" class="pill pill-primary">Print</button>
-          <button type="button" id="new-book" class="pill">New book</button>
+          <button type="button" id="back" class="action-word action-back" aria-label="Back to the citations">Back</button>
+          <button type="button" id="print" class="action-word">Print</button>
+          <button type="button" id="new-book" class="action-word">New Book</button>
         </div>
         <div id="book-preview" class="book-preview scroll"></div>
       </section>
@@ -71,10 +74,17 @@
     <div id="about" class="about" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
       <div class="about-panel" tabindex="-1">
         <h2 id="about-title">About</h2>
-        <p><strong>Untitled</strong> is a website that brings together 25 quotations by researchers, artists and designers, proposing a critical approach to Generative Artificial Intelligence. Drawing on different perspectives, it presents fragments of thought that question the opacity of this technology and its impact on creative processes.</p>
-        <p>Rather than presenting the quotations as isolated content, the website establishes relationships between them, allowing ideas, authors and themes to intersect and giving rise to different reading paths. <strong>Untitled</strong> thus invites the discovery of new connections and the creation of different interpretations, encouraging reflection on the designer’s place in an increasingly shared creative process with machines.</p>
-        <h3>Bibliography</h3>
+        <p>Untitled is a website that brings together 25 quotations by researchers, artists and designers, proposing a critical approach to Generative Artificial Intelligence. Drawing on different perspectives, it presents fragments of thought that question the opacity of this technology and its impact on creative processes.</p>
+        <p>Rather than presenting the quotations as isolated content, the website establishes relationships between them, allowing ideas, authors and themes to intersect and giving rise to different reading paths. Untitled thus invites the discovery of new connections and the creation of different interpretations, encouraging reflection on the designer’s place in an increasingly shared creative process with machines.</p>
+        <h3>Bibliographic References</h3>
         <ul id="about-references" class="about-references"></ul>
+        <!-- Student and academic information, at the very bottom of the panel -->
+        <p class="about-credits">
+          <span>Ricardo Paulo</span>
+          <span>Master’s in Communication Design</span>
+          <span>Faculty of Fine Arts, University of Lisbon</span>
+          <span>Project I and Laboratory I</span>
+        </p>
       </div>
     </div>
   </div>
@@ -82,8 +92,8 @@
   <!-- A5 pages for printing (generated by app.js; only visible when printing) -->
   <div id="book-print"></div>
 
-  <script src="data/quotations.js"></script>
-  <script src="src/engine.js"></script>
-  <script src="src/app.js"></script>
+  <script src="data/quotations.js?v=8"></script>
+  <script src="src/engine.js?v=8"></script>
+  <script src="src/app.js?v=8"></script>
 </body>
 </html>

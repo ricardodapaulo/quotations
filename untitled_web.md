@@ -131,7 +131,7 @@ Todos os ramos da IA criativa enfrentam a tentação de explorar a autoridade id
 - Critique — não aparece no texto; identificável em: <u>“dubious speculations about the AI’s capabilities”</u> / <u>«especulações duvidosas sobre as capacidades»</u>
 
 ::: nota
-Dejan Grba, “Brittle Opacity: Ambiguities of the Creative AI,” in *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X* (2021), 245, https://2021.xcoax.org.
+Dejan Grba, “Brittle Opacity: Ambiguities of the Creative AI,” in *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X* (2021), 245.
 :::
 
 ::: nota-curta
@@ -139,7 +139,7 @@ Grba, “Brittle Opacity,” 245.
 :::
 
 ::: bibliografia
-Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021. https://2021.xcoax.org.
+Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021.
 :::
 
 ### Q04 — Pasquinelli, 2019
@@ -291,7 +291,7 @@ O <u>**antropomorfismo**</u> é talvez a ambiguidade mais marcada da IA criativa
 - Bias — no texto: <u>**“biases”**</u> / <u>**«enviesamentos»**</u>
 
 ::: nota
-Dejan Grba, “Brittle Opacity: Ambiguities of the Creative AI,” in *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X* (2021), 240, https://2021.xcoax.org.
+Dejan Grba, “Brittle Opacity: Ambiguities of the Creative AI,” in *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X* (2021), 240.
 :::
 
 ::: nota-curta
@@ -299,7 +299,7 @@ Grba, “Brittle Opacity,” 240.
 :::
 
 ::: bibliografia
-Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021. https://2021.xcoax.org.
+Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021.
 :::
 
 ### Q09 — Hernández-Ramírez & Ferreira, 2024
@@ -323,7 +323,7 @@ Os modelos de IA generativa não têm qualquer noção do que a imagem represent
 - Machine — não aparece no texto; identificável em: <u>“GenAI systems”</u> / <u>«sistemas de IA generativa»</u>
 
 ::: nota
-Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 430, https://doi.org/10.1016/j.sheji.2024.11.002.
+Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 430.
 :::
 
 ::: nota-curta
@@ -331,7 +331,7 @@ Hernández-Ramírez and Ferreira, “Future End of Design Work,” 430.
 :::
 
 ::: bibliografia
-Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40. https://doi.org/10.1016/j.sheji.2024.11.002.
+Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.
 :::
 
 ### Q10 — Pasquinelli, 2019
@@ -515,7 +515,7 @@ Como se relaciona a agência <u>**humana**</u> <u>com os seus outros algorítmic
 - Human — no texto: <u>**“human”**</u> / <u>**«humana»**</u>
 
 ::: nota
-Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 15–16, https://doi.org/10.14619/1839.
+Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 15–16.
 :::
 
 ::: nota-curta
@@ -523,7 +523,7 @@ Zeilinger, *Tactical Entanglements*, 15–16.
 :::
 
 ::: bibliografia
-Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021. https://doi.org/10.14619/1839.
+Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021.
 :::
 
 ### Q16 — Lorusso, 2017
@@ -547,7 +547,7 @@ Print: III. [Un]Designer — What Is the Designer Worth?
 - Labour — não aparece no texto; identificável em: <u>“VAT numbers, freelancing and short-term contracts”</u> / <u>«números de contribuinte, trabalho freelance e contratos a prazo»</u>
 
 ::: nota
-Silvio Lorusso, “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat,” *Entreprecariat* (blog), February 27, 2017, https://networkcultures.org/entreprecariat/what-design-cant-do/.
+Silvio Lorusso, “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat,” *Entreprecariat* (blog), February 27, 2017.
 :::
 
 ::: nota-curta
@@ -555,7 +555,7 @@ Lorusso, “What Design Can’t Do.”
 :::
 
 ::: bibliografia
-Lorusso, Silvio. “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat.” *Entreprecariat* (blog), February 27, 2017. https://networkcultures.org/entreprecariat/what-design-cant-do/.
+Lorusso, Silvio. “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat.” *Entreprecariat* (blog), February 27, 2017.
 :::
 
 ### Q17 — Lorusso, 2017
@@ -579,7 +579,7 @@ Hoje em dia, o <u>**hype**</u> em torno da <u>**automação**</u> está de volta
 - Hype — no texto: <u>**“hype”**</u> / <u>**«hype»**</u>
 
 ::: nota
-Silvio Lorusso, “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat,” *Entreprecariat* (blog), February 27, 2017, https://networkcultures.org/entreprecariat/what-design-cant-do/.
+Silvio Lorusso, “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat,” *Entreprecariat* (blog), February 27, 2017.
 :::
 
 ::: nota-curta
@@ -587,7 +587,7 @@ Lorusso, “What Design Can’t Do.”
 :::
 
 ::: bibliografia
-Lorusso, Silvio. “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat.” *Entreprecariat* (blog), February 27, 2017. https://networkcultures.org/entreprecariat/what-design-cant-do/.
+Lorusso, Silvio. “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat.” *Entreprecariat* (blog), February 27, 2017.
 :::
 
 ### Q18 — Zeilinger, 2021
@@ -611,7 +611,7 @@ Tomando a arte com IA como objeto central de análise e discussão, quero consid
 - Agency — no texto: <u>**“agency”**</u> / <u>**«agência»**</u>
 
 ::: nota
-Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 9–10, https://doi.org/10.14619/1839.
+Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 9–10.
 :::
 
 ::: nota-curta
@@ -619,7 +619,7 @@ Zeilinger, *Tactical Entanglements*, 9–10.
 :::
 
 ::: bibliografia
-Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021. https://doi.org/10.14619/1839.
+Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021.
 :::
 
 ### Q19 — Zeilinger, 2021
@@ -643,7 +643,7 @@ Repensar a <u>**autoria**</u> em contextos de IA exige inevitavelmente uma reava
 - Creativity — no texto: <u>**“creativity”**</u> / <u>**«criatividade»**</u>
 
 ::: nota
-Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 21, https://doi.org/10.14619/1839.
+Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 21.
 :::
 
 ::: nota-curta
@@ -651,7 +651,7 @@ Zeilinger, *Tactical Entanglements*, 21.
 :::
 
 ::: bibliografia
-Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021. https://doi.org/10.14619/1839.
+Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021.
 :::
 
 ### Q20 — Hernández-Ramírez & Ferreira, 2024
@@ -675,7 +675,7 @@ A Alice é editora-executiva sénior numa editora e não tem formação artísti
 - Automation — não aparece no texto; identificável em: <u>“generate the covers using Midjourney”</u> / <u>«gere as capas com o Midjourney»</u>
 
 ::: nota
-Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 427, https://doi.org/10.1016/j.sheji.2024.11.002.
+Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 427.
 :::
 
 ::: nota-curta
@@ -683,7 +683,7 @@ Hernández-Ramírez and Ferreira, “Future End of Design Work,” 427.
 :::
 
 ::: bibliografia
-Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40. https://doi.org/10.1016/j.sheji.2024.11.002.
+Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.
 :::
 
 ### Q21 — Hernández-Ramírez & Ferreira, 2024
@@ -707,7 +707,7 @@ Embora a IA generativa seja muito eficaz a remisturar estilos visuais, a sua abo
 - Bias — no texto: <u>**“biases”**</u> / <u>**«enviesamentos»**</u>
 
 ::: nota
-Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 431, https://doi.org/10.1016/j.sheji.2024.11.002.
+Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 431.
 :::
 
 ::: nota-curta
@@ -715,7 +715,7 @@ Hernández-Ramírez and Ferreira, “Future End of Design Work,” 431.
 :::
 
 ::: bibliografia
-Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40. https://doi.org/10.1016/j.sheji.2024.11.002.
+Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.
 :::
 
 ### Q22 — Zeilinger, 2021
@@ -739,7 +739,7 @@ Partindo das críticas ao domínio público enquanto tipo de <u>**comuns**</u> c
 - Agency — no texto: <u>**“agency”**</u> / <u>**«agência»**</u>
 
 ::: nota
-Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 169, https://doi.org/10.14619/1839.
+Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 169.
 :::
 
 ::: nota-curta
@@ -747,7 +747,7 @@ Zeilinger, *Tactical Entanglements*, 169.
 :::
 
 ::: bibliografia
-Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021. https://doi.org/10.14619/1839.
+Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021.
 :::
 
 ### Q23 — Hernández-Ramírez & Ferreira, 2024
@@ -771,7 +771,7 @@ O design é um <u>**ofício**</u>, no sentido mais amplo: o impulso humano durad
 - Automation — não aparece no texto; identificável em: <u>“clicking a button or writing a clever prompt”</u> / <u>«um clique num botão ou com um prompt engenhoso»</u>
 
 ::: nota
-Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 434, https://doi.org/10.1016/j.sheji.2024.11.002.
+Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 434.
 :::
 
 ::: nota-curta
@@ -779,7 +779,7 @@ Hernández-Ramírez and Ferreira, “Future End of Design Work,” 434.
 :::
 
 ::: bibliografia
-Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40. https://doi.org/10.1016/j.sheji.2024.11.002.
+Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.
 :::
 
 ### Q24 — Pasquinelli, 2023
@@ -835,7 +835,7 @@ Print: V. [Un]Answered — Final Question
 - Future — não aparece no texto; identificável em: <u>“In a broader prospect for versatile and acceptable AI”</u> / <u>«Numa perspetiva mais ampla de uma IA versátil e aceitável»</u>
 
 ::: nota
-Dejan Grba, “Brittle Opacity: Ambiguities of the Creative AI,” in *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X* (2021), 255, https://2021.xcoax.org.
+Dejan Grba, “Brittle Opacity: Ambiguities of the Creative AI,” in *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X* (2021), 255.
 :::
 
 ::: nota-curta
@@ -843,18 +843,18 @@ Grba, “Brittle Opacity,” 255.
 :::
 
 ::: bibliografia
-Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021. https://2021.xcoax.org.
+Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021.
 :::
 
 ## Referências completas
 
 Bibliografia segundo o Chicago Manual of Style (notas e bibliografia).
 
-Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021. https://2021.xcoax.org.
+Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021.
 
-Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40. https://doi.org/10.1016/j.sheji.2024.11.002.
+Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.
 
-Lorusso, Silvio. “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat.” *Entreprecariat* (blog), February 27, 2017. https://networkcultures.org/entreprecariat/what-design-cant-do/.
+Lorusso, Silvio. “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat.” *Entreprecariat* (blog), February 27, 2017.
 
 Pasquinelli, Matteo. *The Eye of the Master: A Social History of Artificial Intelligence*. London: Verso, 2023.
 
@@ -862,6 +862,6 @@ Pasquinelli, Matteo. “How a Machine Learns and Fails: A Grammar of Error for A
 
 Ploin, Anne, Rebecca Eynon, Isis Hjorth, and Michael A. Osborne. *AI and the Arts: How Machine Learning Is Changing Artistic Work*. Oxford: Oxford Internet Institute, University of Oxford, 2022.
 
-Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021. https://doi.org/10.14619/1839.
+Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021.
 
 Zylinska, Joanna. *AI Art: Machine Visions and Warped Dreams*. London: Open Humanities Press, 2020.

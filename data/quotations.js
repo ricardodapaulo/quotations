@@ -108,9 +108,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "All branches of the creative AI face a temptation to exploit the ideological authority of digital paradigm and heightened socioeconomic attention to the field. It sometimes leads to overpromising or overstating in AI science and business (prompting hyperbolic media reports), to manipulative strategies in AI art, to dubious speculations about the AI’s capabilities or consequences, and to extreme futuristic scenarios, either catastrophic or utopian.",
       "text_pt": "Todos os ramos da IA criativa enfrentam a tentação de explorar a autoridade ideológica do paradigma digital e a crescente atenção socioeconómica dada ao campo. Isso leva por vezes a prometer ou a afirmar em excesso na ciência e nos negócios da IA (dando origem a notícias hiperbólicas nos media), a estratégias manipuladoras na arte com IA, a especulações duvidosas sobre as capacidades ou as consequências da IA e a cenários futuristas extremos, catastróficos ou utópicos.",
-      "note": "Dejan Grba, “Brittle Opacity: Ambiguities of the Creative AI,” in *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X* (2021), 245, https://2021.xcoax.org.",
+      "note": "Dejan Grba, “Brittle Opacity: Ambiguities of the Creative AI,” in *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X* (2021), 245.",
       "note_short": "Grba, “Brittle Opacity,” 245.",
-      "bibliography": "Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021. https://2021.xcoax.org.",
+      "bibliography": "Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021.",
       "keywords": [
         {
           "k": "Hype",
@@ -293,9 +293,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "Anthropomorphism is perhaps the creative AI’s most pronounced ambiguity. It is a tendency to fictionalize the existing narrow AI as the artificial general intelligence (AGI) charged with polar attributes (subjugation vs benevolence) rather than making better efforts to detect and correct in it a full spectrum of elusive human weaknesses, contradictions and biases that reflect in every technology (Winner 1980; Lee 2018).",
       "text_pt": "O antropomorfismo é talvez a ambiguidade mais marcada da IA criativa. É a tendência para ficcionar a IA restrita que existe como uma inteligência artificial geral (AGI) carregada de atributos extremos (subjugação versus benevolência), em vez de nos esforçarmos mais por detetar e corrigir nela todo o espectro de fraquezas, contradições e enviesamentos humanos, difíceis de apanhar, que se refletem em todas as tecnologias (Winner 1980; Lee 2018).",
-      "note": "Dejan Grba, “Brittle Opacity: Ambiguities of the Creative AI,” in *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X* (2021), 240, https://2021.xcoax.org.",
+      "note": "Dejan Grba, “Brittle Opacity: Ambiguities of the Creative AI,” in *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X* (2021), 240.",
       "note_short": "Grba, “Brittle Opacity,” 240.",
-      "bibliography": "Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021. https://2021.xcoax.org.",
+      "bibliography": "Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021.",
       "keywords": [
         {
           "k": "Anthropomorphism",
@@ -330,9 +330,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "GenAI models have no concept of what the image represents, that is why they are notoriously inept at representing certain parts of the human body, such as hands. Contrary to what is often implied by proponents of the technology, GenAI systems do not understand what they are doing, nor do they comprehend the context in which they operate. GenAI models do not reason; they do not experience anything whatsoever.",
       "text_pt": "Os modelos de IA generativa não têm qualquer noção do que a imagem representa; é por isso que são notoriamente incapazes de representar certas partes do corpo humano, como as mãos. Ao contrário do que é muitas vezes sugerido pelos defensores da tecnologia, os sistemas de IA generativa não compreendem o que estão a fazer, nem o contexto em que operam. Os modelos de IA generativa não raciocinam; não experienciam absolutamente nada.",
-      "note": "Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 430, https://doi.org/10.1016/j.sheji.2024.11.002.",
+      "note": "Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 430.",
       "note_short": "Hernández-Ramírez and Ferreira, “Future End of Design Work,” 430.",
-      "bibliography": "Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40. https://doi.org/10.1016/j.sheji.2024.11.002.",
+      "bibliography": "Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.",
       "keywords": [
         {
           "k": "Anthropomorphism",
@@ -552,9 +552,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "How does human agency relate to its algorithmic and machinic others? What new horizons of critique become possible when creative agency, in its links to authorship and ownership, are rethought in and through AI, in speculative approximations of posthumanist agential assemblages whose works and workings push beyond anthropocentric and humanist ontologies of creativity and artfulness, intellectual property and cultural ownership?",
       "text_pt": "Como se relaciona a agência humana com os seus outros algorítmicos e maquínicos? Que novos horizontes de crítica se tornam possíveis quando a agência criativa, nas suas ligações à autoria e à propriedade, é repensada na e através da IA, em aproximações especulativas de assemblagens agenciais pós-humanistas cujas obras e funcionamentos vão além de ontologias antropocêntricas e humanistas da criatividade e da arte, da propriedade intelectual e da propriedade cultural?",
-      "note": "Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 15–16, https://doi.org/10.14619/1839.",
+      "note": "Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 15–16.",
       "note_short": "Zeilinger, *Tactical Entanglements*, 15–16.",
-      "bibliography": "Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021. https://doi.org/10.14619/1839.",
+      "bibliography": "Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021.",
       "keywords": [
         {
           "k": "Agency",
@@ -589,9 +589,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "“The thing that pisses me off the most is the degradation of the intellectual role of the designer.” This is what my friend tells me, as we listen to each other’s anguished outpourings replete with VAT numbers, freelancing and short-term contracts. And that made me wonder what constitutes that role, whether it actually existed, how it vanished and what replaced it.",
       "text_pt": "«O que mais me irrita é a degradação do papel intelectual do designer.» É isto que o meu amigo me diz, enquanto ouvimos os desabafos angustiados um do outro, cheios de números de contribuinte, trabalho freelance e contratos a prazo. E isso fez-me pensar no que constitui esse papel, se alguma vez existiu de facto, como desapareceu e o que o substituiu.",
-      "note": "Silvio Lorusso, “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat,” *Entreprecariat* (blog), February 27, 2017, https://networkcultures.org/entreprecariat/what-design-cant-do/.",
+      "note": "Silvio Lorusso, “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat,” *Entreprecariat* (blog), February 27, 2017.",
       "note_short": "Lorusso, “What Design Can’t Do.”",
-      "bibliography": "Lorusso, Silvio. “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat.” *Entreprecariat* (blog), February 27, 2017. https://networkcultures.org/entreprecariat/what-design-cant-do/.",
+      "bibliography": "Lorusso, Silvio. “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat.” *Entreprecariat* (blog), February 27, 2017.",
       "keywords": [
         {
           "k": "Designer",
@@ -626,9 +626,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "Nowadays, the hype around automation is back to its record high thanks to the advances in artificial intelligence and to an ultra-cited 2013 study according to which 47% of the jobs currently performed in the US are put at risk by computerization. The study includes a ranking of about 700 professions ordered by probability of automation in ascending order. Graphic design occupies the 161st place. Not bad.",
       "text_pt": "Hoje em dia, o hype em torno da automação está de volta ao seu máximo histórico, graças aos avanços da inteligência artificial e a um estudo de 2013, citadíssimo, segundo o qual 47% dos empregos atualmente exercidos nos EUA estão em risco devido à informatização. O estudo inclui uma classificação de cerca de 700 profissões, ordenadas por ordem crescente de probabilidade de automação. O design gráfico ocupa o 161.º lugar. Nada mau.",
-      "note": "Silvio Lorusso, “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat,” *Entreprecariat* (blog), February 27, 2017, https://networkcultures.org/entreprecariat/what-design-cant-do/.",
+      "note": "Silvio Lorusso, “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat,” *Entreprecariat* (blog), February 27, 2017.",
       "note_short": "Lorusso, “What Design Can’t Do.”",
-      "bibliography": "Lorusso, Silvio. “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat.” *Entreprecariat* (blog), February 27, 2017. https://networkcultures.org/entreprecariat/what-design-cant-do/.",
+      "bibliography": "Lorusso, Silvio. “What Design Can’t Do: Graphic Design between Automation, Relativism, Élite and Cognitariat.” *Entreprecariat* (blog), February 27, 2017.",
       "keywords": [
         {
           "k": "Automation",
@@ -663,9 +663,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "Using AI art as my core subject of analysis and discussion, I want to consider what interventions can be staged in anthropocentric ownership models by rethinking agency in and through AI. I will argue that critical uses of AI in digital art can be ideally suited for disturbing conventional notions of the singular, unified artist figure, of the unique artwork, and of anthropocentric perspectives on creativity as such.",
       "text_pt": "Tomando a arte com IA como objeto central de análise e discussão, quero considerar que intervenções podem ser encenadas nos modelos antropocêntricos de propriedade, repensando a agência na e através da IA. Defenderei que os usos críticos da IA na arte digital podem ser ideais para perturbar as noções convencionais da figura do artista singular e unificado, da obra de arte única e das perspetivas antropocêntricas sobre a criatividade enquanto tal.",
-      "note": "Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 9–10, https://doi.org/10.14619/1839.",
+      "note": "Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 9–10.",
       "note_short": "Zeilinger, *Tactical Entanglements*, 9–10.",
-      "bibliography": "Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021. https://doi.org/10.14619/1839.",
+      "bibliography": "Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021.",
       "keywords": [
         {
           "k": "Authorship",
@@ -700,9 +700,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "To rethink authorship in AI contexts inevitably requires a reassessment of key assumptions concerning the nature of creative expression. To my mind, influence, imitation, copying, and reusing are at the core of all artistic practice and (human) creativity. The lines between mimicry and mimesis are blurry, and the most fascinating works of art often emerge out of approaches that entail appropriation, repetition, or iteration.",
       "text_pt": "Repensar a autoria em contextos de IA exige inevitavelmente uma reavaliação de pressupostos fundamentais sobre a natureza da expressão criativa. A meu ver, a influência, a imitação, a cópia e a reutilização estão no centro de toda a prática artística e da criatividade (humana). As fronteiras entre mimetismo e mimese são difusas, e as obras de arte mais fascinantes surgem muitas vezes de abordagens que implicam apropriação, repetição ou iteração.",
-      "note": "Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 21, https://doi.org/10.14619/1839.",
+      "note": "Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 21.",
       "note_short": "Zeilinger, *Tactical Entanglements*, 21.",
-      "bibliography": "Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021. https://doi.org/10.14619/1839.",
+      "bibliography": "Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021.",
       "keywords": [
         {
           "k": "Imitation",
@@ -737,9 +737,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "Alice is the senior managing editor at a publishing house with no artistic training. Bob is a freelance illustrator who regularly creates book covers for Alice. Alice begins experimenting with Midjourney and finds the results good enough. She decides to have her younger assistant, Mallory — also not an illustrator — generate the covers using Midjourney. Concluding that Bob’s fees are too high, Alice terminates his contract.",
       "text_pt": "A Alice é editora-executiva sénior numa editora e não tem formação artística. O Bob é um ilustrador freelancer que cria regularmente capas de livros para a Alice. A Alice começa a experimentar o Midjourney e acha os resultados suficientemente bons. Decide pedir à sua assistente mais nova, a Mallory — que também não é ilustradora —, que gere as capas com o Midjourney. Concluindo que os honorários do Bob são demasiado altos, a Alice rescinde-lhe o contrato.",
-      "note": "Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 427, https://doi.org/10.1016/j.sheji.2024.11.002.",
+      "note": "Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 427.",
       "note_short": "Hernández-Ramírez and Ferreira, “Future End of Design Work,” 427.",
-      "bibliography": "Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40. https://doi.org/10.1016/j.sheji.2024.11.002.",
+      "bibliography": "Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.",
       "keywords": [
         {
           "k": "Value",
@@ -774,9 +774,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "While GenAI is very effective at remixing visual styles, its approach is based on stereotypes rather than archetypical features. For training foundation models, datasets must be curated and tagged by humans, and it is during this process that biases of all kinds, including aesthetic ones, are introduced. Data curation and content moderation are extremely exploitative jobs that are often outsourced to countries in the global south.",
       "text_pt": "Embora a IA generativa seja muito eficaz a remisturar estilos visuais, a sua abordagem assenta em estereótipos e não em traços arquetípicos. Para treinar modelos de base, os conjuntos de dados têm de ser curados e etiquetados por humanos, e é durante esse processo que são introduzidos enviesamentos de todo o tipo, incluindo estéticos. A curadoria de dados e a moderação de conteúdos são trabalhos de extrema exploração, muitas vezes subcontratados a países do Sul global.",
-      "note": "Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 431, https://doi.org/10.1016/j.sheji.2024.11.002.",
+      "note": "Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 431.",
       "note_short": "Hernández-Ramírez and Ferreira, “Future End of Design Work,” 431.",
-      "bibliography": "Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40. https://doi.org/10.1016/j.sheji.2024.11.002.",
+      "bibliography": "Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.",
       "keywords": [
         {
           "k": "Labour",
@@ -811,9 +811,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "Following on from criticisms of the public domain as a type of cultural commons that remains constricted through its connection to private property enclosures, I suggest that a posthumanist cultural commons must satisfy at least two requirements: it has to exist beyond assumptions of the centrality of human agency; and it must be able to withstand the immediate and constant threat of being assimilated into anthropocentric IP enclosures.",
       "text_pt": "Partindo das críticas ao domínio público enquanto tipo de comuns culturais que permanece limitado pela sua ligação aos cercamentos da propriedade privada, sugiro que uns comuns culturais pós-humanistas têm de cumprir pelo menos dois requisitos: têm de existir para lá dos pressupostos da centralidade da agência humana; e têm de conseguir resistir à ameaça imediata e constante de serem assimilados pelos cercamentos antropocêntricos da propriedade intelectual.",
-      "note": "Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 169, https://doi.org/10.14619/1839.",
+      "note": "Martin Zeilinger, *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property* (Lüneburg: meson press, 2021), 169.",
       "note_short": "Zeilinger, *Tactical Entanglements*, 169.",
-      "bibliography": "Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021. https://doi.org/10.14619/1839.",
+      "bibliography": "Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021.",
       "keywords": [
         {
           "k": "Commons",
@@ -848,9 +848,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "Design is a craft, in the broadest sense: the enduring human impulse to do a job well for its own sake. It requires deliberate practice, learning by doing, and years of experience in a specific domain to achieve expertise and, eventually, mastery. Design is also not magic; it is not a trick that can be summoned by clicking a button or writing a clever prompt. Design is hard work.",
       "text_pt": "O design é um ofício, no sentido mais amplo: o impulso humano duradouro de fazer bem um trabalho pelo próprio trabalho. Exige prática deliberada, aprender fazendo e anos de experiência num domínio específico para alcançar competência e, por fim, mestria. O design também não é magia; não é um truque que se invoque com um clique num botão ou com um prompt engenhoso. O design é trabalho árduo.",
-      "note": "Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 434, https://doi.org/10.1016/j.sheji.2024.11.002.",
+      "note": "Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 434.",
       "note_short": "Hernández-Ramírez and Ferreira, “Future End of Design Work,” 434.",
-      "bibliography": "Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40. https://doi.org/10.1016/j.sheji.2024.11.002.",
+      "bibliography": "Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.",
       "keywords": [
         {
           "k": "Craft",
@@ -922,9 +922,9 @@ window.QUOTATIONS = {
       "speaker": null,
       "text": "In a broader prospect for versatile and acceptable AI, we need to empower our research, business enterprises and cultural incentives with a courageous and sincere look at ourselves. A constructive insight into the creative AI’s ambiguities requires a profound understanding of the intrinsic contradictions and inconsistencies of human mind, including those “protected” by our ignorance, arrogance, hypocrisy, vanity and delusions of self-importance.",
       "text_pt": "Numa perspetiva mais ampla de uma IA versátil e aceitável, precisamos de dotar a nossa investigação, as nossas empresas e os nossos incentivos culturais de um olhar corajoso e sincero sobre nós próprios. Uma compreensão construtiva das ambiguidades da IA criativa exige um conhecimento profundo das contradições e incoerências intrínsecas da mente humana, incluindo as que são «protegidas» pela nossa ignorância, arrogância, hipocrisia, vaidade e delírios de autoimportância.",
-      "note": "Dejan Grba, “Brittle Opacity: Ambiguities of the Creative AI,” in *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X* (2021), 255, https://2021.xcoax.org.",
+      "note": "Dejan Grba, “Brittle Opacity: Ambiguities of the Creative AI,” in *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X* (2021), 255.",
       "note_short": "Grba, “Brittle Opacity,” 255.",
-      "bibliography": "Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021. https://2021.xcoax.org.",
+      "bibliography": "Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021.",
       "keywords": [
         {
           "k": "Human",

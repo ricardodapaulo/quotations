@@ -21,7 +21,9 @@ src/engine.js          the selection logic (no DOM; testable in Node)
 src/app.js             the interface
 src/style.css          screen and A5 print styles
 assets/background.png  background image (50% black overlay in the CSS)
+assets/background-blur.jpg  the same image, pre-blurred (faded in during the zoom instead of an animated CSS blur)
 assets/print-clouds.png  clouds image for the printed book (watermark)
+assets/favicon.svg     favicon: a black square with square corners (PNG copies: favicon-32.png, apple-touch-icon.png)
 tests/engine.test.js   engine tests
 index.html
 ```
@@ -33,13 +35,14 @@ Follows the Figma screens (1440 × 820 frame). The interface and the citations a
 - Fonts: Roboto across the interface; Roboto Condensed for the notes (each citation's reference); Cormorant Garamond Italic only for the text of the citations.
 - Site name: Roboto SemiBold 36/44, no letter spacing, the same on desktop and mobile.
 - Bottom bar (Roboto Medium 22/30): the subtitle "Perspectives on Artificial Intelligence and Creative Practice" on the left and "Create Book" on the right.
-- "Create Book" appears with the first citation, disabled (40% opacity) until the 25th; it then becomes active (80% opacity, with the keywords' shimmer effect) and opens the book preview. "Print" prints it or saves it as PDF; the back arrow returns to the citations.
+- "Create Book" appears with the first citation, disabled (40% opacity) until the 25th; it then becomes active (80% opacity, with the keywords' shimmer effect) and opens the book preview. In the preview, "Back", "Print" and "New Book" are plain words in the same type as Create Book, one group centred on the top bar (on the line of the title, 32px apart; just below the top bar on screens up to 520px wide). The pages scroll across the whole screen and pass behind the transparent bars (no background, blur or mask). "Print" prints the book or saves it as PDF; afterwards (or after Cancel) the reader stays on the preview. Only "New Book" starts a new book, at the start words. "Back" returns to the citations.
 - The printed book (A5): a black cover with the title only; a second page with the site's background image and the subtitle in three lines (Perspectives On / Artificial Intelligence And / Creative Practice); then one citation per page and the bibliography, with the clouds image as a 20% watermark behind the text. No date is printed.
 - Notes and bibliography follow the Chicago Manual of Style (notes and bibliography): notes are numbered in reading order; the first citation of a source carries the full note, later ones the shortened note; the bibliography lists the sources used, alphabetically.
 - Background: the image zooms in and out slowly (100% ↔ 115%) and blurs progressively as it zooms in, sharpening again as it zooms out. Turned off when the system asks for reduced motion.
-- Reading: the chosen citations stack in a vertical scroll without fades (the text passes behind the top and bottom bars, which have no background).
-- The keywords for the next citation are clickable within the text of the citation itself (no buttons). Selected words and excerpts stay underlined, and a white dotted line (60% opacity) joins their centres in the order they were selected and, once the 25th citation has been selected, runs from the last one to the Create Book button, always behind the text.
-- The quotation-mark icon opens and closes the About side panel (right side, full height): project summary and bibliography. Escape or a click outside the panel also closes it.
+- Start words: the effect runs on random groups of 6 of the 24 words at a time (new groups every round, never repeating the words that have just had it).
+- Reading: each new citation fades in with a slight rise (1.2s) as the screen scrolls to it; the chosen citations stack in a vertical scroll without fades (the text passes behind the top and bottom bars, which have no background).
+- The keywords for the next citation are clickable within the text of the citation itself (no buttons). Selected words and excerpts stay underlined, and a white dotted line (60% opacity) joins their centres in the order they were selected and, once the 25th citation has been selected, runs on to it and then to the Create Book button, always behind the text. In the 25th citation (no more choices) the word or excerpt that connects it to the previous one is highlighted and underlined: the keyword the reader chose, or else one it shares with the previous citation, or else its main keyword. The line reaches a new citation only once it has settled.
+- The quotation-mark icon (80%, 100% on hover, open or closed) opens and closes the About side panel (right side, full height). Inside: the title "About" (26/40, 80%) on the line of the icon (below the top bar on small screens), the summary (60%, no emphasis), "Bibliographic References" (80%; entries left-aligned at 60%, without web addresses) and, at the very bottom, the student and academic details (20%). Escape or a click outside the panel also closes it.
 
 The fonts come from Google Fonts (an internet connection is needed; without it the browser uses fallback fonts).
 
