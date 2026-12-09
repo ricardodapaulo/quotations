@@ -2,7 +2,7 @@
 
 ## Contexto
 
-[Un]Titled — Perspectives on Artificial Intelligence and Creative Practice é um projeto sobre a inteligência artificial que hoje produz imagens, textos e obras, e sobre o que isso faz ao trabalho de quem cria. Reúne 25 citações de investigadores, artistas e designers (Pasquinelli, Zylinska, Grba, Ploin et al., Zeilinger, Lorusso, Hernández-Ramírez & Ferreira).
+[Un]Titled — Perspectives on Artificial Intelligence and Creative Practice é um projeto sobre a inteligência artificial que hoje produz imagens, textos e obras, e sobre o que isso faz ao trabalho de quem cria. Reúne 25 citações de investigadores, artistas e designers (Pasquinelli, Zylinska, Grba, Ploin et al., Zeilinger, Lorusso, Hernández-Ramírez & Batalheiro Ferreira).
 
 ### A aplicação
 
@@ -42,7 +42,7 @@ Vocabulário (24): Agency, Anthropomorphism, Authorship, Automation, Bias, Colla
 
 ### Notas bibliográficas
 
-Segundo o Chicago Manual of Style (notas e bibliografia). Cada citação tem três blocos: `::: nota` (nota completa, com página), `::: nota-curta` (nota abreviada) e `::: bibliografia` (entrada da bibliografia da fonte). No livro do leitor, as notas são numeradas pela ordem de leitura; a primeira citação de cada fonte leva a nota completa e as seguintes a nota abreviada. A bibliografia é alfabética e só inclui as fontes usadas. `*…*` marca itálico. As traduções portuguesas são nossas.
+Seguem o *Chicago Manual of Style*, 17.ª edição (sistema de notas e bibliografia). As notas são numeradas sequencialmente pela ordem das citações no livro do leitor; cada nota indica a fonte e a página da citação (ex.: 1. Matteo Pasquinelli, “How a Machine Learns and Fails: A Grammar of Error for Artificial Intelligence,” *Spheres: Journal for Digital Cultures*, no. 5 (2019): 4.). Quando a fonte não tem paginação, a nota indica o capítulo. Cada citação tem três blocos: `::: nota` (nota completa, com página), `::: nota-curta` (nota abreviada) e `::: bibliografia` (entrada da bibliografia da fonte). No livro do leitor, a primeira citação de cada fonte leva a nota completa e as seguintes a nota abreviada. A bibliografia completa encontra-se no fim; no livro, é alfabética e só inclui as fontes usadas. `*…*` marca itálico. As traduções portuguesas são nossas.
 
 ## As 25 citações
 
@@ -195,11 +195,11 @@ Os <u>**enviesamentos**</u> de classe, de género e raciais que os sistemas de I
 - Automation — no texto: <u>**“automation”**</u> / <u>**«automação»**</u>
 
 ::: nota
-Matteo Pasquinelli, *The Eye of the Master: A Social History of Artificial Intelligence* (London: Verso, 2023), 21.
+Matteo Pasquinelli, *The Eye of the Master: A Social History of Artificial Intelligence* (London: Verso, 2023), “Introduction: AI as Division of Labour.”
 :::
 
 ::: nota-curta
-Pasquinelli, *Eye of the Master*, 21.
+Pasquinelli, *Eye of the Master*, “Introduction: AI as Division of Labour.”
 :::
 
 ::: bibliografia
@@ -302,7 +302,7 @@ Grba, “Brittle Opacity,” 240.
 Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021.
 :::
 
-### Q09 — Hernández-Ramírez & Ferreira, 2024
+### Q09 — Hernández-Ramírez & Batalheiro Ferreira, 2024
 
 ::: palavras-chave
 Anthropomorphism (1.º, 1.0) · Hype (2.º, 0.8) · Machine (3.º, 0.6)
@@ -327,7 +327,7 @@ Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of 
 :::
 
 ::: nota-curta
-Hernández-Ramírez and Ferreira, “Future End of Design Work,” 430.
+Hernández-Ramírez and Batalheiro Ferreira, “Future End of Design Work,” 430.
 :::
 
 ::: bibliografia
@@ -654,7 +654,7 @@ Zeilinger, *Tactical Entanglements*, 21.
 Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021.
 :::
 
-### Q20 — Hernández-Ramírez & Ferreira, 2024
+### Q20 — Hernández-Ramírez & Batalheiro Ferreira, 2024
 
 ::: palavras-chave
 Value (1.º, 1.0) · Labour (2.º, 0.8) · Automation (3.º, 0.6)
@@ -679,14 +679,14 @@ Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of 
 :::
 
 ::: nota-curta
-Hernández-Ramírez and Ferreira, “Future End of Design Work,” 427.
+Hernández-Ramírez and Batalheiro Ferreira, “Future End of Design Work,” 427.
 :::
 
 ::: bibliografia
 Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.
 :::
 
-### Q21 — Hernández-Ramírez & Ferreira, 2024
+### Q21 — Hernández-Ramírez & Batalheiro Ferreira, 2024
 
 ::: palavras-chave
 Labour (1.º, 1.0) · Data (2.º, 0.8) · Bias (3.º, 0.6)
@@ -711,7 +711,7 @@ Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of 
 :::
 
 ::: nota-curta
-Hernández-Ramírez and Ferreira, “Future End of Design Work,” 431.
+Hernández-Ramírez and Batalheiro Ferreira, “Future End of Design Work,” 431.
 :::
 
 ::: bibliografia
@@ -750,7 +750,7 @@ Zeilinger, *Tactical Entanglements*, 169.
 Zeilinger, Martin. *Tactical Entanglements: AI Art, Creative Agency, and the Limits of Intellectual Property*. Lüneburg: meson press, 2021.
 :::
 
-### Q23 — Hernández-Ramírez & Ferreira, 2024
+### Q23 — Hernández-Ramírez & Batalheiro Ferreira, 2024
 
 ::: palavras-chave
 Craft (1.º, 1.0) · Designer (2.º, 0.8) · Automation (3.º, 0.6)
@@ -775,7 +775,7 @@ Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of 
 :::
 
 ::: nota-curta
-Hernández-Ramírez and Ferreira, “Future End of Design Work,” 434.
+Hernández-Ramírez and Batalheiro Ferreira, “Future End of Design Work,” 434.
 :::
 
 ::: bibliografia
@@ -803,11 +803,11 @@ O que está no centro da teoria laboral da <u>**automação**</u> é, em última
 - Commons — não aparece no texto; identificável em: <u>“cooperative movements”</u> / <u>«movimentos cooperativos»</u>
 
 ::: nota
-Matteo Pasquinelli, *The Eye of the Master: A Social History of Artificial Intelligence* (London: Verso, 2023), 252.
+Matteo Pasquinelli, *The Eye of the Master: A Social History of Artificial Intelligence* (London: Verso, 2023), “Conclusion: The Automation of General Intelligence.”
 :::
 
 ::: nota-curta
-Pasquinelli, *Eye of the Master*, 252.
+Pasquinelli, *Eye of the Master*, “Conclusion: The Automation of General Intelligence.”
 :::
 
 ::: bibliografia
@@ -846,9 +846,7 @@ Grba, “Brittle Opacity,” 255.
 Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021.
 :::
 
-## Referências completas
-
-Bibliografia segundo o Chicago Manual of Style (notas e bibliografia).
+## Bibliography
 
 Grba, Dejan. “Brittle Opacity: Ambiguities of the Creative AI.” In *xCoAx 2021: Proceedings of the 9th Conference on Computation, Communication, Aesthetics & X*, 235–60. 2021.
 
@@ -858,7 +856,7 @@ Lorusso, Silvio. “What Design Can’t Do: Graphic Design between Automation, R
 
 Pasquinelli, Matteo. *The Eye of the Master: A Social History of Artificial Intelligence*. London: Verso, 2023.
 
-Pasquinelli, Matteo. “How a Machine Learns and Fails: A Grammar of Error for Artificial Intelligence.” *Spheres: Journal for Digital Cultures*, no. 5 (2019): 1–17.
+———. “How a Machine Learns and Fails: A Grammar of Error for Artificial Intelligence.” *Spheres: Journal for Digital Cultures*, no. 5 (2019): 1–17.
 
 Ploin, Anne, Rebecca Eynon, Isis Hjorth, and Michael A. Osborne. *AI and the Arts: How Machine Learning Is Changing Artistic Work*. Oxford: Oxford Internet Institute, University of Oxford, 2022.
 

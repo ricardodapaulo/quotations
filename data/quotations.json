@@ -181,8 +181,8 @@
       "speaker": null,
       "text": "The class, gender, and racial bias that AI systems notoriously amplify should not only be considered a technical flaw, but an intrinsic discriminatory feature of automation in a capitalist context. The impact of AI bias is not limited to social oppression: it also leads to an implicit imposition of labour and knowledge hierarchies that reinforces the polarisation of skilled and unskilled workers in the job market.",
       "text_pt": "Os enviesamentos de classe, de género e raciais que os sistemas de IA notoriamente amplificam não devem ser considerados apenas uma falha técnica, mas uma característica discriminatória intrínseca da automação num contexto capitalista. O impacto do enviesamento da IA não se limita à opressão social: leva também a uma imposição implícita de hierarquias de trabalho e de conhecimento que reforça a polarização entre trabalhadores qualificados e não qualificados no mercado de trabalho.",
-      "note": "Matteo Pasquinelli, *The Eye of the Master: A Social History of Artificial Intelligence* (London: Verso, 2023), 21.",
-      "note_short": "Pasquinelli, *Eye of the Master*, 21.",
+      "note": "Matteo Pasquinelli, *The Eye of the Master: A Social History of Artificial Intelligence* (London: Verso, 2023), “Introduction: AI as Division of Labour.”",
+      "note_short": "Pasquinelli, *Eye of the Master*, “Introduction: AI as Division of Labour.”",
       "bibliography": "Pasquinelli, Matteo. *The Eye of the Master: A Social History of Artificial Intelligence*. London: Verso, 2023.",
       "keywords": [
         {
@@ -324,13 +324,13 @@
     },
     {
       "id": "Q09",
-      "author": "Hernández-Ramírez & Ferreira",
+      "author": "Hernández-Ramírez & Batalheiro Ferreira",
       "year": 2024,
       "speaker": null,
       "text": "GenAI models have no concept of what the image represents, that is why they are notoriously inept at representing certain parts of the human body, such as hands. Contrary to what is often implied by proponents of the technology, GenAI systems do not understand what they are doing, nor do they comprehend the context in which they operate. GenAI models do not reason; they do not experience anything whatsoever.",
       "text_pt": "Os modelos de IA generativa não têm qualquer noção do que a imagem representa; é por isso que são notoriamente incapazes de representar certas partes do corpo humano, como as mãos. Ao contrário do que é muitas vezes sugerido pelos defensores da tecnologia, os sistemas de IA generativa não compreendem o que estão a fazer, nem o contexto em que operam. Os modelos de IA generativa não raciocinam; não experienciam absolutamente nada.",
       "note": "Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 430.",
-      "note_short": "Hernández-Ramírez and Ferreira, “Future End of Design Work,” 430.",
+      "note_short": "Hernández-Ramírez and Batalheiro Ferreira, “Future End of Design Work,” 430.",
       "bibliography": "Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.",
       "keywords": [
         {
@@ -731,13 +731,13 @@
     },
     {
       "id": "Q20",
-      "author": "Hernández-Ramírez & Ferreira",
+      "author": "Hernández-Ramírez & Batalheiro Ferreira",
       "year": 2024,
       "speaker": null,
       "text": "Alice is the senior managing editor at a publishing house with no artistic training. Bob is a freelance illustrator who regularly creates book covers for Alice. Alice begins experimenting with Midjourney and finds the results good enough. She decides to have her younger assistant, Mallory — also not an illustrator — generate the covers using Midjourney. Concluding that Bob’s fees are too high, Alice terminates his contract.",
       "text_pt": "A Alice é editora-executiva sénior numa editora e não tem formação artística. O Bob é um ilustrador freelancer que cria regularmente capas de livros para a Alice. A Alice começa a experimentar o Midjourney e acha os resultados suficientemente bons. Decide pedir à sua assistente mais nova, a Mallory — que também não é ilustradora —, que gere as capas com o Midjourney. Concluindo que os honorários do Bob são demasiado altos, a Alice rescinde-lhe o contrato.",
       "note": "Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 427.",
-      "note_short": "Hernández-Ramírez and Ferreira, “Future End of Design Work,” 427.",
+      "note_short": "Hernández-Ramírez and Batalheiro Ferreira, “Future End of Design Work,” 427.",
       "bibliography": "Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.",
       "keywords": [
         {
@@ -768,13 +768,13 @@
     },
     {
       "id": "Q21",
-      "author": "Hernández-Ramírez & Ferreira",
+      "author": "Hernández-Ramírez & Batalheiro Ferreira",
       "year": 2024,
       "speaker": null,
       "text": "While GenAI is very effective at remixing visual styles, its approach is based on stereotypes rather than archetypical features. For training foundation models, datasets must be curated and tagged by humans, and it is during this process that biases of all kinds, including aesthetic ones, are introduced. Data curation and content moderation are extremely exploitative jobs that are often outsourced to countries in the global south.",
       "text_pt": "Embora a IA generativa seja muito eficaz a remisturar estilos visuais, a sua abordagem assenta em estereótipos e não em traços arquetípicos. Para treinar modelos de base, os conjuntos de dados têm de ser curados e etiquetados por humanos, e é durante esse processo que são introduzidos enviesamentos de todo o tipo, incluindo estéticos. A curadoria de dados e a moderação de conteúdos são trabalhos de extrema exploração, muitas vezes subcontratados a países do Sul global.",
       "note": "Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 431.",
-      "note_short": "Hernández-Ramírez and Ferreira, “Future End of Design Work,” 431.",
+      "note_short": "Hernández-Ramírez and Batalheiro Ferreira, “Future End of Design Work,” 431.",
       "bibliography": "Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.",
       "keywords": [
         {
@@ -842,13 +842,13 @@
     },
     {
       "id": "Q23",
-      "author": "Hernández-Ramírez & Ferreira",
+      "author": "Hernández-Ramírez & Batalheiro Ferreira",
       "year": 2024,
       "speaker": null,
       "text": "Design is a craft, in the broadest sense: the enduring human impulse to do a job well for its own sake. It requires deliberate practice, learning by doing, and years of experience in a specific domain to achieve expertise and, eventually, mastery. Design is also not magic; it is not a trick that can be summoned by clicking a button or writing a clever prompt. Design is hard work.",
       "text_pt": "O design é um ofício, no sentido mais amplo: o impulso humano duradouro de fazer bem um trabalho pelo próprio trabalho. Exige prática deliberada, aprender fazendo e anos de experiência num domínio específico para alcançar competência e, por fim, mestria. O design também não é magia; não é um truque que se invoque com um clique num botão ou com um prompt engenhoso. O design é trabalho árduo.",
       "note": "Rodrigo Hernández-Ramírez and João Batalheiro Ferreira, “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant,” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 434.",
-      "note_short": "Hernández-Ramírez and Ferreira, “Future End of Design Work,” 434.",
+      "note_short": "Hernández-Ramírez and Batalheiro Ferreira, “Future End of Design Work,” 434.",
       "bibliography": "Hernández-Ramírez, Rodrigo, and João Batalheiro Ferreira. “The Future End of Design Work: A Critical Overview of Managerialism, Generative AI, and the Nature of Knowledge Work, and Why Craft Remains Relevant.” *She Ji: The Journal of Design, Economics, and Innovation* 10, no. 4 (2024): 414–40.",
       "keywords": [
         {
@@ -884,8 +884,8 @@
       "speaker": null,
       "text": "What is at the core of the labour theory of automation is, ultimately, a practice of social autonomy. Technologies can be judged, contested, reappropriated, and reinvented only by moving into the matrix of the social relations that originally constituted them. Alternative technologies should be situated in these social relations, in a way not dissimilar to what cooperative movements have done in the past centuries.",
       "text_pt": "O que está no centro da teoria laboral da automação é, em última análise, uma prática de autonomia social. As tecnologias só podem ser julgadas, contestadas, reapropriadas e reinventadas entrando na matriz das relações sociais que originalmente as constituíram. As tecnologias alternativas devem situar-se nessas relações sociais, de um modo não muito diferente do que os movimentos cooperativos fizeram nos séculos passados.",
-      "note": "Matteo Pasquinelli, *The Eye of the Master: A Social History of Artificial Intelligence* (London: Verso, 2023), 252.",
-      "note_short": "Pasquinelli, *Eye of the Master*, 252.",
+      "note": "Matteo Pasquinelli, *The Eye of the Master: A Social History of Artificial Intelligence* (London: Verso, 2023), “Conclusion: The Automation of General Intelligence.”",
+      "note_short": "Pasquinelli, *Eye of the Master*, “Conclusion: The Automation of General Intelligence.”",
       "bibliography": "Pasquinelli, Matteo. *The Eye of the Master: A Social History of Artificial Intelligence*. London: Verso, 2023.",
       "keywords": [
         {

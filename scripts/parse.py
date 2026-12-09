@@ -53,7 +53,7 @@ def split_quote_sections(text):
             current = [line]
             sections.append(current)
         elif line.startswith("## ") and current is not None:
-            current = None  # e.g. "## Referências completas" closes the last quotation
+            current = None  # e.g. "## Bibliography" closes the last quotation
         elif current is not None:
             current.append(line)
     return sections
