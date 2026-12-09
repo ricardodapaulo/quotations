@@ -93,7 +93,7 @@ The reader then chooses **Data** (Q04 appears: Data, Bias, Labour) and next **Ag
 
 ## Changing citations or keywords
 
-1. Edit `untitled_web.md`, keeping the format of each citation: `### Qnn — Author, Year`, the `::: palavras-chave`, `::: traducao` and `::: nota` blocks, and the original text on lines starting with `> `. In the original text, mark the span of each keyword:
+1. Edit `untitled_web.md`, keeping the format of each citation: `### Qnn — Author, Year`, the `::: palavras-chave`, `::: traducao` and `::: nota` blocks, and the original text on lines starting with `> ` (only the words of the citation: when the author quotes someone else, the person is named in the heading, `(citando Name)`, and in the note, not at the end of the text). In the original text, mark the span of each keyword:
    - `<u>**word**</u>` when the word appears in the text;
    - `<u>excerpt</u>` when it does not (the excerpt where the concept can be identified).
 

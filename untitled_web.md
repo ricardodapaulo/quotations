@@ -120,10 +120,10 @@ Hype (1.º, 1.0) · Future (2.º, 0.8) · Critique (3.º, 0.6)
 Print: I. [Un]Intelligent — Intelligence or Statistics?
 :::
 
-> All branches of the creative AI face a temptation to exploit the ideological authority of digital paradigm and heightened socioeconomic attention to the field. It sometimes leads to <u>overpromising or overstating</u> in AI science and business (prompting hyperbolic media reports), to manipulative strategies in AI art, to <u>dubious speculations about the AI’s capabilities</u> or consequences, and to extreme <u>**futuristic**</u> scenarios, either catastrophic or utopian.
+> All branches of the creative AI face a temptation to exploit the ideological authority of digital paradigm and heightened socioeconomic attention to the field. It sometimes leads to <u>overpromising or overstating</u> in AI science and business (prompting hyperbolic media reports), to manipulative strategies in AI art, to <u>dubious speculations about the AI’s capabilities</u> or consequences, and to extreme <u>**futuristic**</u> scenarios, either catastrophic or utopian [...].
 
 ::: traducao
-Todos os ramos da IA criativa enfrentam a tentação de explorar a autoridade ideológica do paradigma digital e a crescente atenção socioeconómica dada ao campo. Isso leva por vezes a <u>prometer ou a afirmar em excesso</u> na ciência e nos negócios da IA (dando origem a notícias hiperbólicas nos media), a estratégias manipuladoras na arte com IA, a <u>especulações duvidosas sobre as capacidades</u> ou as consequências da IA e a cenários <u>**futuristas**</u> extremos, catastróficos ou utópicos.
+Todos os ramos da IA criativa enfrentam a tentação de explorar a autoridade ideológica do paradigma digital e a crescente atenção socioeconómica dada ao campo. Isso leva por vezes a <u>prometer ou a afirmar em excesso</u> na ciência e nos negócios da IA (dando origem a notícias hiperbólicas nos media), a estratégias manipuladoras na arte com IA, a <u>especulações duvidosas sobre as capacidades</u> ou as consequências da IA e a cenários <u>**futuristas**</u> extremos, catastróficos ou utópicos [...].
 :::
 
 - Hype — não aparece no texto; identificável em: <u>“overpromising or overstating”</u> / <u>«prometer ou a afirmar em excesso»</u>
@@ -248,10 +248,10 @@ Opacity (1.º, 1.0) · Creativity (2.º, 0.8) · Machine (3.º, 0.6)
 Print: II. [Un]Neutral — Seeing Like a Machine
 :::
 
-> Right now, we are <u>teaching computers to see</u>, and then, for artists, reverse engineering that to <u>find hacks and poetry</u> in the way that we are teaching computers to see the world. I just think there is something a bit beyond there than just using a random system, although it might just be how complex the algorithm’s becoming. <u>It’s no longer interpretable</u>. (Jake Elwes)
+> Right now, we are <u>teaching computers to see</u>, and then, for artists, reverse engineering that to <u>find hacks and poetry</u> in the way that we are teaching computers to see the world. I just think there is something a bit beyond there than just using a random system, although it might just be how complex the algorithm’s becoming. <u>It’s no longer interpretable</u>.
 
 ::: traducao
-Neste momento, estamos a <u>ensinar os computadores a ver</u> e depois, para os artistas, a fazer engenharia inversa disso para <u>encontrar truques e poesia</u> na forma como estamos a ensinar os computadores a ver o mundo. Acho que há ali algo um pouco para lá de simplesmente usar um sistema aleatório, embora talvez seja apenas a complexidade que o algoritmo está a ganhar. <u>Já não é interpretável</u>. (Jake Elwes)
+Neste momento, estamos a <u>ensinar os computadores a ver</u> e depois, para os artistas, a fazer engenharia inversa disso para <u>encontrar truques e poesia</u> na forma como estamos a ensinar os computadores a ver o mundo. Acho que há ali algo um pouco para lá de simplesmente usar um sistema aleatório, embora talvez seja apenas a complexidade que o algoritmo está a ganhar. <u>Já não é interpretável</u>.
 :::
 
 - Opacity — não aparece no texto; identificável em: <u>“It’s no longer interpretable”</u> / <u>«Já não é interpretável»</u>
