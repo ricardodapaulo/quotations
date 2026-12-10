@@ -41,6 +41,34 @@
     ['start', 'reading', 'book'].forEach(function (s) {
       $(s).hidden = s !== id;
     });
+    // The book preview has its own commands: Create Book (and the bottom bar) leaves the screen
+    $('bottombar').hidden = id === 'book';
+    // On the start screen (intro, Explore, start words) the title is not a link
+    $('home').disabled = id === 'start';
+    // While reading, the title and the About icon are hidden; hovering their area shows them
+    document.body.classList.toggle('reading-flow', id === 'reading');
+    hideTopbar();
+  }
+
+  /**
+   * Touch screens have no hover: while reading, the first tap on the hidden title or About icon
+   * only reveals it (for a few seconds); a second tap uses it.
+   */
+  var revealTimer = null;
+  var lastPointer = 'mouse';
+  function hideTopbar() {
+    clearTimeout(revealTimer);
+    ['home', 'about-toggle'].forEach(function (id) {
+      $(id).classList.remove('revealed');
+    });
+  }
+  function revealedByTap(target) {
+    if (lastPointer !== 'touch' || !document.body.classList.contains('reading-flow')) return true;
+    if (target.classList.contains('revealed') || aboutIsOpen()) return true;
+    hideTopbar();
+    target.classList.add('revealed');
+    revealTimer = setTimeout(hideTopbar, 3000);
+    return false;
   }
 
   // ---------- Notes and bibliography (Chicago Manual of Style, notes and bibliography) ----------
@@ -141,16 +169,12 @@
 
   // ---------- Start ----------
 
-  var INTRO_TEXT = $('instructions').textContent.trim();
-  var TYPE_MIN = 38;          // ms per letter (plus a little at random): slow enough to read while typing
-  var TYPE_VARIATION = 24;
-  var PAUSE_PERIOD = 450;     // pause after a full stop
-  var PAUSE_COMMA = 220;
-  var EXPLORE_DELAY = 1200;   // ms between the end of the text and "Explore"
+  var EXPLORE_DELAY = 2000;   // ms between the text starting to appear and "Explore"
+  var FIELD = 0.8;            // the start words' field (80% of the screen, centred): the words themselves then span at least 70%
   var GROUP_SIZE = 6;         // start words that get the effect together (24 words: 4 groups)
   var GROUP_TURN = 6000;      // ms during which each group has the effect
   var introTimer = null;
-  var typing = false;
+  var typing = false;         // the opening text is still fading in
   var shimmerTimer = null;
   var shimmerQueue = [];      // groups still to come in this round
   var shimmerGroup = [];      // the group that has the effect now
@@ -172,55 +196,41 @@
     elem.style.animation = '';
   }
 
-  /** Opening text typed out like a typewriter; "Explore" appears at the end. */
+  /** Opening text: it fades in slowly as a whole; "Explore" appears at the end. */
   function startIntro() {
     var p = $('instructions');
-    var typed = document.createTextNode('');
-    var cursor = el('span', { class: 'typing-cursor' });
-    var rest = el('span', { class: 'untyped', text: INTRO_TEXT });
-    p.textContent = '';
-    // Screen readers read the whole text at once
-    p.appendChild(el('span', { class: 'visually-hidden', text: INTRO_TEXT }));
-    p.appendChild(el('span', { 'aria-hidden': 'true' }, [typed, cursor, rest]));
+    p.classList.remove('shown', 'instant');
 
     var explore = $('explore');
     explore.classList.remove('visible', 'shimmering');
     $('intro').hidden = false;
     $('intro').classList.remove('leaving');
+    void p.offsetWidth;
 
-    var i = 0;
     typing = true;
 
-    function finish() {
+    function showExplore() {
       clearTimeout(introTimer);
       typing = false;
-      typed.data = INTRO_TEXT;
-      rest.textContent = '';
-      introTimer = setTimeout(function () {
-        cursor.classList.add('faded');
-        restartShimmer(explore);
-        explore.classList.add('visible', 'shimmering');
-      }, reduceMotion() ? 0 : EXPLORE_DELAY);
+      p.classList.add('shown');
+      restartShimmer(explore);
+      explore.classList.add('visible', 'shimmering');
     }
 
-    function step() {
-      i++;
-      typed.data = INTRO_TEXT.slice(0, i);
-      rest.textContent = INTRO_TEXT.slice(i);
-      if (i >= INTRO_TEXT.length) return finish();
-      var c = INTRO_TEXT.charAt(i - 1);
-      var wait = TYPE_MIN + Math.random() * TYPE_VARIATION;
-      if (c === '.') wait += PAUSE_PERIOD;
-      else if (c === ',') wait += PAUSE_COMMA;
-      introTimer = setTimeout(step, wait);
-    }
-
-    startIntro.skip = finish;
-    if (reduceMotion()) finish();
-    else introTimer = setTimeout(step, 600);
+    // A click (or Enter/Space/Esc) before "Explore" shows both at once
+    startIntro.skip = function () {
+      p.classList.add('instant');
+      showExplore();
+    };
+    if (reduceMotion()) return startIntro.skip();
+    // The text starts fading in; "Explore" follows 2s after it starts appearing
+    introTimer = setTimeout(function () {
+      p.classList.add('shown');
+      introTimer = setTimeout(showExplore, EXPLORE_DELAY);
+    }, 400);
   }
 
-  /** Clicking the screen (or Enter/Space/Esc) while the text is typing shows it all. */
+  /** Clicking the screen (or Enter/Space/Esc) while the text fades in shows it all. */
   function skipIntro(ev) {
     if (!typing) return;
     if (ev.type === 'keydown' && ['Enter', ' ', 'Escape'].indexOf(ev.key) < 0) return;
@@ -266,8 +276,9 @@
   }
 
   /**
-   * Scatters the words over the free area of the screen (below the title, above the bottom bar),
-   * in a balanced way: each word goes to the spot, among several random ones, furthest from the
+   * Scatters the words over a field in the centre of the free area (below the title, above the
+   * bottom bar): 80% of the screen, so the words span at least 70% of it; larger only if they need it), in a
+   * balanced way: each word goes to the spot, among several random ones, furthest from the
    * words already placed and from the edges ("best candidate"). They never touch. If they do not
    * fit (phone), the area grows and scrolls.
    */
@@ -291,24 +302,30 @@
       return q.w - p.w;
     });
 
-    var W = container.clientWidth - 2 * margin;
+    var free = container.clientWidth - 2 * margin;
+    var avail = section.clientHeight - top - bottom;
     var letterHeight = boxes[0].h - 2 * pad;
     var area = boxes.reduce(function (s, c) {
-      return s + (c.w + 48) * (letterHeight + 56);
+      return s + (c.w + 32) * (letterHeight + 40);
     }, 0);
-    var H = Math.max(section.clientHeight - top - bottom, area / W);
+    // The field: centred, 80% of the screen (within the free area), larger if the words need it
+    var H = Math.min(avail, FIELD * section.clientHeight);
+    var W = Math.min(free, Math.max(FIELD * container.clientWidth, area / H));
+    H = Math.max(H, area / W);
     var minGap = 24; // minimum distance between words
 
     for (var attempt = 0; attempt < 8; attempt++) {
       var rnd = seededRandom(wordSeed);
+      var left = margin + (free - W) / 2;
+      var fieldTop = top + Math.max(0, (avail - H) / 2); // centred vertically when it fits
       var placed = [];
       var worst = Infinity;
       order.forEach(function (c) {
         var best = null;
         for (var k = 0; k < 80; k++) {
           var cand = {
-            x: margin - pad + rnd() * Math.max(0, W - c.w + 2 * pad),
-            y: top - pad + rnd() * Math.max(0, H - c.h + 2 * pad),
+            x: left - pad + rnd() * Math.max(0, W - c.w + 2 * pad),
+            y: fieldTop - pad + rnd() * Math.max(0, H - c.h + 2 * pad),
             w: c.w,
             h: c.h
           };
@@ -319,7 +336,7 @@
             d = Math.min(d, boxDistance(vis, p.vis));
           });
           // Keep away from the edges too, with less weight, so the whole area is used
-          var edge = Math.min(vis.x - margin, margin + W - (vis.x + vis.w), vis.y - top, top + H - (vis.y + vis.h));
+          var edge = Math.min(vis.x - left, left + W - (vis.x + vis.w), vis.y - fieldTop, fieldTop + H - (vis.y + vis.h));
           var score = Math.min(d, 3 * edge + 60);
           if (!best || score > best.score) best = { pos: cand, vis: vis, score: score, d: d };
         }
@@ -333,9 +350,11 @@
         });
         break;
       }
-      H *= 1.15; // they did not fit well: more space (with scroll)
+      // They did not fit well: a wider field first, then a taller one (with scroll)
+      if (W < free) W = Math.min(free, W * 1.15);
+      else H *= 1.15;
     }
-    container.style.height = Math.max(section.clientHeight, top + H + bottom) + 'px';
+    container.style.height = Math.max(section.clientHeight, fieldTop + H + bottom) + 'px';
   }
 
   /** Shows the start words (fading in one by one) and starts the shimmer rotation. */
@@ -417,6 +436,7 @@
     if (!result.quote) return;
     book.push({ id: result.quote.id, k: k });
     stopShimmerRotation();
+    hidePreview();
 
     // The previous citation stops accepting clicks and marks the chosen keyword
     var trail = $('trail');
@@ -425,10 +445,14 @@
 
     showScreen('reading');
     var li = renderEntry(book[book.length - 1], book.length);
+    // The words that can be chosen get their effect (and become clickable) only once the
+    // citation and its note have been fully revealed
+    streamText(li, function () {
+      revealKeywords(li);
+    });
     arrive(li);
     trail.appendChild(li);
     adjustSpacing();
-    revealKeywords(li);
     updateCreateBook();
     drawTrailLine();
 
@@ -439,7 +463,93 @@
   }
 
   /**
-   * The new citation fades in while rising slightly (CSS .entry.new). While it arrives, the line
+   * Progressive reveal of a new citation and its note: the words appear one after another, each
+   * fading in (CSS .stream-word), as if written in real time, at an uneven pace: some words come
+   * quicker, some slower, now and then a short burst of a few words, and a pause after commas and
+   * full stops. Only the text is wrapped, word by word, so its formatting (italics, keywords) is
+   * kept; when it is done, the wrappers are removed, the text is exactly as rendered, and done()
+   * runs. Only new citations get it (never on re-render).
+   */
+  var STREAM_START = 150;  // ms: together with the citation's rise
+  var STREAM_FADE = 350;   // ms each word takes to fade in (as in .stream-word)
+
+  /** Time until the next word: uneven, like text arriving as it is written. */
+  function streamPace(word, state) {
+    if (state.burst > 0) {
+      state.burst--;
+      return 10;
+    }
+    if (Math.random() < 0.2) state.burst = 2 + Math.floor(Math.random() * 3); // 2–4 quick words
+    var t = 14 + Math.random() * 24; // 14–38ms
+    if (/[.!?;:]["”’)]*$/.test(word)) t += 90 + Math.random() * 50;
+    else if (/,["”’)]*$/.test(word)) t += 40 + Math.random() * 30;
+    return t;
+  }
+
+  function streamText(li, done) {
+    if (reduceMotion()) return done();
+    var wrappers = [];
+    var time = STREAM_START; // when the next word starts to appear
+    var pace = { burst: 0 };
+
+    function wrap(text) {
+      var w = el('span', { class: 'stream-word' });
+      w.style.animationDelay = Math.round(time) + 'ms';
+      text.trim().split(/\s+/).forEach(function (word) {
+        time += streamPace(word, pace);
+      });
+      wrappers.push(w);
+      return w;
+    }
+
+    function walk(node) {
+      [].slice.call(node.childNodes).forEach(function (child) {
+        if (child.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          child.data.split(/(\s+)/).forEach(function (part) {
+            if (!part) return;
+            if (/^\s+$/.test(part)) return frag.appendChild(document.createTextNode(part));
+            var w = wrap(part);
+            w.textContent = part;
+            frag.appendChild(w);
+          });
+          node.replaceChild(frag, child);
+        } else if (child.classList && child.classList.contains('keyword')) {
+          // A keyword appears as a whole, in its turn: its shimmer is painted by the keyword
+          // itself, so it cannot be hidden word by word from inside
+          var w = wrap(child.textContent);
+          node.replaceChild(w, child);
+          w.appendChild(child);
+        } else if (child.nodeType === 1) {
+          walk(child);
+        }
+      });
+    }
+    li.querySelectorAll('.quotation, .note').forEach(walk);
+
+    var timer = null;
+    // silent: the reader has already moved on (the citation is being deactivated)
+    li.finishStream = function (silent) {
+      clearTimeout(timer);
+      li.finishStream = null;
+      var parents = [];
+      wrappers.forEach(function (w) {
+        var p = w.parentNode;
+        if (!p) return;
+        while (w.firstChild) p.insertBefore(w.firstChild, w);
+        p.removeChild(w);
+        if (parents.indexOf(p) < 0) parents.push(p);
+      });
+      parents.forEach(function (p) {
+        p.normalize(); // back to the original text nodes
+      });
+      if (!silent) done();
+    };
+    timer = setTimeout(li.finishStream, time + STREAM_FADE);
+  }
+
+  /**
+   * The new citation rises slightly into place (CSS .entry.new) while its words appear. While it arrives, the line
    * does not reach into it: once it has settled, the line is redrawn to its final position.
    */
   function arrive(li) {
@@ -477,6 +587,7 @@
 
   /** The previous citation stops accepting clicks; the chosen excerpt stays marked. */
   function deactivateKeywords(li, chosen) {
+    if (li.finishStream) li.finishStream(true); // still being revealed: show it all at once
     // A fast reader may choose before the citation has fully arrived: it settles at once
     li.classList.remove('new', 'arriving');
     li.querySelectorAll('.keyword').forEach(function (c) {
@@ -560,19 +671,29 @@
     ]);
   }
 
-  // ---------- Create Book: appears with the first citation, enabled only at the last one ----------
+  // ---------- Progress ("01 of 25 citations"), then Create Book ----------
+
+  /** Whether every citation has been selected (Create Book appears and the line reaches it). */
+  function bookReady() {
+    return book.length >= TOTAL;
+  }
+
+  /** Two digits: 01, 02… 25. */
+  function twoDigits(n) {
+    return (n < 10 ? '0' : '') + n;
+  }
 
   function updateCreateBook() {
     var button = $('create-book');
-    var ready = book.length >= TOTAL;
-    button.hidden = book.length === 0;
-    button.disabled = !ready;
-    // Once enabled it gets the keywords' shimmer effect
+    var ready = bookReady();
+    var progress = $('progress');
+    progress.textContent = twoDigits(book.length) + ' of ' + TOTAL + ' citations : Towards your book';
+    // Only from the first citation on
+    progress.hidden = ready || book.length === 0;
+    button.hidden = !ready;
+    // Once every citation has been selected, Create Book takes its place with the keywords' shimmer
     if (ready && !button.classList.contains('shimmering')) restartShimmer(button);
     button.classList.toggle('shimmering', ready);
-    $('create-book-status').textContent = book.length === 0 ? '' : ready
-      ? 'All ' + TOTAL + ' citations selected. Create Book is now available.'
-      : book.length + ' of ' + TOTAL + ' citations selected.';
   }
 
   // ---------- Dotted line joining the selected words and excerpts ----------
@@ -592,12 +713,9 @@
   function drawTrailLine() {
     if ($('reading').hidden) return;
     var scroller = $('trail-scroll');
-    var base = scroller.getBoundingClientRect();
-    var scrollTop = scroller.scrollTop;
     // Not yet inside a citation that is still arriving (it is moving)
     trailPoints = [].map.call($('trail').querySelectorAll('.entry:not(.arriving) .keyword.chosen'), function (c) {
-      var r = anchorRect(c);
-      return { x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top + scrollTop };
+      return contentPoint(anchorRect(c));
     });
     $('trail-lines').style.height = scroller.scrollHeight + 'px';
     updateLine();
@@ -609,8 +727,9 @@
    * words; the first word is always on the text itself.
    */
   function anchorRect(c) {
-    var node = c.firstChild;
-    if (node && node.nodeType === 3) {
+    // The first text inside it (while a citation is being revealed, words are wrapped)
+    var node = document.createTreeWalker(c, NodeFilter.SHOW_TEXT).nextNode();
+    if (node) {
       var m = /[^\s“”"‘’'«»(),.;:!?]+/.exec(node.data);
       if (m) {
         var range = document.createRange();
@@ -623,18 +742,54 @@
     return c.getBoundingClientRect();
   }
 
+  /** A client rect's centre in the coordinates of the scrolled content (where the line is drawn). */
+  function contentPoint(r) {
+    var scroller = $('trail-scroll');
+    var base = scroller.getBoundingClientRect();
+    return { x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top + scroller.scrollTop };
+  }
+
+  /**
+   * Hovering (or focusing) a word that can be chosen in the current citation previews the
+   * connection: a fainter line from the last chosen word to it. Leaving the word removes it; a
+   * click makes it part of the line, through the usual selection.
+   */
+  function choosable(target) {
+    var c = target && target.closest && target.closest('.keyword');
+    if (!c || !c.hasAttribute('role') || c.classList.contains('inactive')) return null;
+    return c.closest('#trail > li:last-child') ? c : null;
+  }
+
+  function showPreview(c) {
+    if (!trailPoints.length) return; // first citation: no chosen word to start from yet
+    var from = trailPoints[trailPoints.length - 1];
+    var to = contentPoint(anchorRect(c));
+    var line = $('trail-preview');
+    line.setAttribute('points', from.x.toFixed(1) + ',' + from.y.toFixed(1) + ' ' + to.x.toFixed(1) + ',' + to.y.toFixed(1));
+    line.classList.add('visible');
+  }
+
+  function hidePreview() {
+    $('trail-preview').classList.remove('visible');
+  }
+
+  function onPreview(ev) {
+    var c = choosable(ev.target);
+    if (ev.type === 'mouseover' || ev.type === 'focusin') {
+      if (c) showPreview(c);
+    } else if (c && !c.contains(ev.relatedTarget)) {
+      hidePreview();
+    }
+  }
+
   /**
    * Writes the line. The chosen items scroll with the content, but the Create Book button is
    * fixed, so the last segment (only once Create Book is enabled) is recomputed on scroll.
    */
   function updateLine() {
-    var scroller = $('trail-scroll');
     var points = trailPoints.slice();
-    var button = $('create-book');
-    if (points.length && !button.disabled && !$('trail').querySelector('.arriving')) {
-      var base = scroller.getBoundingClientRect();
-      var r = button.getBoundingClientRect();
-      points.push({ x: r.left + r.width / 2 - base.left, y: r.top + r.height / 2 - base.top + scroller.scrollTop });
+    if (points.length && bookReady() && !$('trail').querySelector('.arriving')) {
+      points.push(contentPoint($('create-book').getBoundingClientRect()));
     }
     var value = points.length > 1 ? points.map(function (p) {
       return p.x.toFixed(1) + ',' + p.y.toFixed(1);
@@ -646,7 +801,7 @@
   /** On scroll, only the segment to Create Book moves: at most once per frame, and only when it exists. */
   var lineFrame = 0;
   function followScroll() {
-    if (lineFrame || $('create-book').disabled || !trailPoints.length) return;
+    if (lineFrame || !bookReady() || !trailPoints.length) return;
     lineFrame = window.requestAnimationFrame(function () {
       lineFrame = 0;
       updateLine();
@@ -672,13 +827,15 @@
           })
         )));
 
-    // One citation per page
+    // One citation per page. Pages 1 and 2 (cover and clouds) are the front and back of one
+    // sheet, so the first citation falls on a right-hand page, the second on a left-hand one,
+    // and so on: the note sits on the inner side (towards the spine), the citation on the outer.
     book.forEach(function (e, i) {
       var q = engine.quote(e.id);
       container.appendChild(
-        el('section', { class: 'page page-quotation' }, [
-          el('blockquote', { class: 'page-text' }, el('p', { text: q.text })),
-          el('footer', { class: 'page-footer' }, el('p', { class: 'page-note' }, noteFor(book, i)))
+        el('section', { class: 'page page-quotation ' + (i % 2 ? 'page-left' : 'page-right') }, [
+          el('p', { class: 'page-note' }, noteFor(book, i)),
+          el('blockquote', { class: 'page-text' }, el('p', { text: q.text }))
         ])
       );
     });
@@ -710,17 +867,13 @@
     drawTrailLine();
   }
 
-  function newBook() {
-    if (book.length && !window.confirm('Start a new book? The current book will be lost.')) return;
-    resetBook();
-  }
-
   /** Clears the book and returns to the start words (choose a word), as at the start of a new book. */
   function resetBook() {
     book = [];
     $('trail').textContent = '';
     trailPoints = [];
     $('trail-line').setAttribute('points', '');
+    hidePreview();
     $('book-preview').textContent = '';
     $('book-print').textContent = '';
     updateCreateBook();
@@ -781,8 +934,20 @@
 
   $('print').addEventListener('click', print);
   $('back').addEventListener('click', backToReading);
-  $('new-book').addEventListener('click', newBook);
+  $('new-book').addEventListener('click', resetBook); // straight away, no confirmation
   $('create-book').addEventListener('click', createBook);
+  ['mouseover', 'mouseout', 'focusin', 'focusout'].forEach(function (type) {
+    $('trail').addEventListener(type, onPreview);
+  });
+  // The title goes straight back to the start words, without confirmation
+  $('home').addEventListener('click', function () {
+    if (!revealedByTap($('home'))) return;
+    if (aboutIsOpen()) setAbout(false);
+    resetBook();
+  });
+  document.addEventListener('pointerdown', function (ev) {
+    lastPointer = ev.pointerType || 'mouse';
+  }, true);
   $('trail').addEventListener('click', onKeywordChoice);
   $('trail').addEventListener('keydown', onKeywordChoice);
   $('trail-scroll').addEventListener('scroll', followScroll, { passive: true });
@@ -812,7 +977,9 @@
       drawTrailLine();
     });
   }
-  $('about-toggle').addEventListener('click', toggleAbout);
+  $('about-toggle').addEventListener('click', function () {
+    if (revealedByTap($('about-toggle'))) toggleAbout();
+  });
   // Clicking outside the panel also closes the About overlay
   $('about').addEventListener('click', function (ev) {
     if (ev.target === ev.currentTarget) setAbout(false);

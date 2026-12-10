@@ -6,7 +6,7 @@
 :root {
   --white: #fff;
   --white-80: rgba(255, 255, 255, 0.8);  /* title, icons, outlines */
-  --white-40: rgba(255, 255, 255, 0.4);  /* bottom bar subtitle, disabled Create Book */
+  --white-40: rgba(255, 255, 255, 0.4);  /* citation progress in the bottom bar */
   --overlay: rgba(0, 0, 0, 0.5);
 
   --roboto: "Roboto", "Helvetica Neue", Arial, sans-serif;
@@ -15,6 +15,7 @@
 
   --margin: 40px;
   --quote-width: 740px;
+  --intro-width: 348px;     /* the opening text's column */
   /* Scrolling without fades: the text passes behind the top and bottom bars (no background).
    * These values only set where the content starts and ends when there is no scroll. */
   --topbar-height: 57px;    /* height of the top bar */
@@ -144,7 +145,12 @@ button { font: inherit; color: inherit; }
 
 /* Same on desktop and mobile */
 .brand {
+  pointer-events: auto;
   margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
   font-family: var(--roboto);
   font-weight: 600;
   font-size: 36px;
@@ -152,6 +158,9 @@ button { font: inherit; color: inherit; }
   letter-spacing: 0;
   color: var(--white-80);
 }
+
+/* On the start screen the title is plain text, not a link */
+.brand:disabled { cursor: default; }
 
 .about-button {
   pointer-events: auto;
@@ -169,7 +178,22 @@ button { font: inherit; color: inherit; }
 /* 80% whether About is open or closed; 100% on hover */
 .about-button:hover { color: var(--white); }
 
-/* ---------- Bottom bar (Figma): subtitle on the left, Create Book on the right ---------- */
+/* While reading, the title and the About icon fade out; hovering (or focusing) each one brings
+ * it back. On touch screens the first tap reveals it (.revealed, see app.js). About stays visible
+ * while it is open, so it can be closed. */
+.brand,
+.about-button { transition: opacity 0.3s ease, color 0.15s; }
+.reading-flow .brand,
+.reading-flow .about-button { opacity: 0; }
+.reading-flow .brand:hover,
+.reading-flow .brand:focus-visible,
+.reading-flow .brand.revealed,
+.reading-flow .about-button:hover,
+.reading-flow .about-button:focus-visible,
+.reading-flow .about-button.revealed,
+.reading-flow .about-button[aria-expanded="true"] { opacity: 1; }
+
+/* ---------- Bottom bar, centred: citation progress, then Create Book ---------- */
 
 .bottombar {
   position: absolute;
@@ -181,20 +205,26 @@ button { font: inherit; color: inherit; }
   pointer-events: none; /* no background: the scroll passes underneath */
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 24px;
+  justify-content: center;
   padding: 0 var(--margin);
   font-family: var(--roboto);
-  font-weight: 500;
+  font-weight: 400;
   font-size: 22px;
   line-height: 30px;
 }
 
-.subtitle {
+/* "01 of 25 citations : Towards your book": Roboto Light 18/24 at 40%, it only informs */
+.progress {
   margin: 0;
+  font-weight: 300;
+  font-size: 18px;
+  line-height: 24px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums; /* the count does not shift as it changes */
   color: var(--white-40);
 }
 
+/* Once all 25 are in, Create Book takes the progress's place */
 .create-book {
   pointer-events: auto;
   flex: none;
@@ -205,14 +235,12 @@ button { font: inherit; color: inherit; }
   font: inherit;
   white-space: nowrap;
   color: var(--white);
-  opacity: 0.8; /* active: 80% */
+  opacity: 0.8;
   cursor: pointer;
   transition: opacity 0.3s ease;
 }
-.create-book:hover:not(:disabled) { opacity: 1; }
-/* Disabled until every citation has been selected: 40% */
-.create-book:disabled { opacity: 0.4; cursor: default; }
-/* Enabled: the same shimmer as the keywords (gradient running through the text) */
+.create-book:hover { opacity: 1; }
+/* The same shimmer as the keywords (gradient running through the text) */
 .create-book.shimmering {
   background: linear-gradient(135deg, #ffffff, #5e5e5e, #ffffff);
   background-size: 200% 100%;
@@ -272,11 +300,11 @@ button { font: inherit; color: inherit; }
 
 /* ---------- Start ---------- */
 
-/* Intro: typed text and "Explore", centred vertically */
+/* Intro: the text (a narrower column) and "Explore", centred vertically */
 .intro {
   box-sizing: border-box;
   min-height: 100%;
-  max-width: calc(var(--quote-width) + 2 * var(--margin));
+  max-width: calc(var(--intro-width) + 2 * var(--margin));
   margin: 0 auto;
   padding: var(--safe-top) var(--margin) var(--safe-bottom);
   display: flex;
@@ -287,31 +315,22 @@ button { font: inherit; color: inherit; }
 }
 .intro.leaving { opacity: 0; }
 
-/* Roboto Regular 24/32, white at 80% (same on desktop and phone) */
+/* Roboto Light 16/22, white at 40%, centred (same on desktop and phone) */
 .instructions {
   margin: 0;
-  font-weight: 400;
-  font-size: 24px;
-  line-height: 32px;
-  color: var(--white-80);
+  font-weight: 300;
+  font-size: 16px;
+  line-height: 22px;
+  text-align: center;
+  color: var(--white-40); /* 40% in the colour: opacity itself is used by the fade-in */
+  /* It fades in slowly, without moving (2.4s); "Explore" follows 2s after it starts */
+  opacity: 0;
+  transition: opacity 2.4s ease;
 }
-/* The rest of the text already takes its place (invisible): lines do not jump while typing */
-.untyped { visibility: hidden; }
-
-/* Typewriter cursor: takes no space and does not split words */
-.typing-cursor { position: relative; }
-.typing-cursor::after {
-  content: "";
-  position: absolute;
-  left: 1px;
-  top: 0.12em;
-  width: 2px;
-  height: 0.9em;
-  background: var(--white-80);
-  animation: blink 1s steps(1) infinite;
-}
-.typing-cursor.faded::after { opacity: 0; animation: none; transition: opacity 0.6s; }
-@keyframes blink { 50% { opacity: 0; } }
+/* Two sentences, the second starting on a new line (no space between them) */
+.instructions span { display: block; }
+.instructions.shown { opacity: 1; }
+.instructions.instant { transition-duration: 0.4s; } /* skipped with a click */
 
 /* Start words and "Explore": the citations' font and size, with the keyword effect */
 .explore,
@@ -346,7 +365,7 @@ button { font: inherit; color: inherit; }
 
 /* .keyword.x: more specific than .keyword (defined further down), to keep these transitions */
 .keyword.explore {
-  margin-top: calc(96px - 0.22em);
+  margin-top: calc(48px - 0.22em); /* 48px from the text to the letters */
   align-self: center; /* centred on screen, below the text */
   opacity: 0;
   visibility: hidden;
@@ -380,7 +399,7 @@ button { font: inherit; color: inherit; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .typing-cursor::after { animation: none; }
+  .instructions { transition: none; }
 }
 
 /* ---------- Reading ---------- */
@@ -420,6 +439,21 @@ button { font: inherit; color: inherit; }
   stroke-linejoin: round;
 }
 
+/* Hover preview: from the last chosen word to the word under the cursor, fainter than the line,
+ * fading in and out. A click makes it part of the line. */
+.trail-preview {
+  fill: none;
+  stroke: var(--white);
+  stroke-width: 1;
+  stroke-linecap: round;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.trail-preview.visible { opacity: 0.3; }
+@media (prefers-reduced-motion: reduce) {
+  .trail-preview { transition: none; }
+}
+
 .trail {
   position: relative; /* entries' offsetTop is measured here */
   z-index: 1;
@@ -431,8 +465,8 @@ button { font: inherit; color: inherit; }
 .entry { padding: 0 var(--margin); }
 .entry + .entry { margin-top: 120px; }
 .entry:focus { outline: none; }
-/* A new citation emerges gently: a gradual fade-in with a slight rise, starting just after the
- * scroll towards it begins */
+/* A new citation emerges gently: a slight rise, starting just after the scroll towards it
+ * begins, while its words appear one after another */
 .entry.new .entry-body { animation: appear 1.2s cubic-bezier(0.22, 1, 0.36, 1) 0.15s both; }
 
 .entry-body {
@@ -444,9 +478,20 @@ button { font: inherit; color: inherit; }
   .entry.new .entry-body { animation: none; }
 }
 
+/* Only the rise: the words themselves fade in one after another (.stream-word) */
 @keyframes appear {
-  from { opacity: 0; transform: translateY(24px); }
-  to { opacity: 1; transform: none; }
+  from { transform: translateY(24px); }
+  to { transform: none; }
+}
+
+/* Progressive reveal of a new citation and its note, word by word (timing set by app.js) */
+.stream-word { animation: stream-in 0.35s ease both; }
+@keyframes stream-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stream-word { animation: none; }
 }
 
 .quotation { margin: 0; }
@@ -520,6 +565,7 @@ button { font: inherit; color: inherit; }
   font-size: 16px;
   line-height: 20px;
   color: var(--white);
+  opacity: 0.2; /* the reference recedes behind the citation */
 }
 
 
@@ -610,10 +656,8 @@ button { font: inherit; color: inherit; }
 }
 .clouds-subtitle span { display: block; } /* three lines: Perspectives On / Artificial Intelligence And / Creative Practice */
 
-/* Other pages: the clouds image as a subtle watermark (20%), behind the text */
-.page-quotation,
+/* Bibliography: the clouds image as a subtle watermark (20%), behind the text */
 .page-references { position: relative; }
-.page-quotation::before,
 .page-references::before {
   content: "";
   position: absolute;
@@ -625,29 +669,47 @@ button { font: inherit; color: inherit; }
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;
 }
-.page-quotation > *,
 .page-references > * { position: relative; z-index: 1; }
 
-/* Citation page */
-.page-text { margin: auto 0; }
+/* Citation pages: white on black. The note is a narrow column at the top, on the inner side
+ * (towards the spine); the citation, justified, fills the outer side. Right-hand pages: note on
+ * the left, citation on the right; left-hand pages: the other way round. */
+.page-quotation {
+  display: grid;
+  grid-template-columns: 24mm 1fr;
+  column-gap: 12mm;
+  align-items: start;
+  align-content: start;
+  padding: 18mm 16mm;
+  background: #0e0e0e;
+  color: #fff;
+}
+.page-quotation .page-note { grid-column: 1; grid-row: 1; }
+.page-quotation .page-text { grid-column: 2; grid-row: 1; }
+.page-quotation.page-left { grid-template-columns: 1fr 24mm; }
+.page-left .page-note { grid-column: 2; }
+.page-left .page-text { grid-column: 1; }
+
+.page-text { margin: 0; }
 .page-text p {
   margin: 0;
   font-family: var(--serif);
   font-style: italic;
   font-weight: 500;
-  font-size: 15pt;
-  line-height: 1.3;
+  font-size: 17pt;
+  line-height: 1.2;
+  text-align: justify;
+  -webkit-hyphens: auto;
+  hyphens: auto;
 }
-
-.page-footer {
-  margin-top: 8mm;
-  display: flex;
-  align-items: flex-end;
-  gap: 6mm;
-  border-top: 0.3pt solid #999;
-  padding-top: 3mm;
+.page-note {
+  margin: 0;
+  padding-top: 0.25em; /* its first line sits on the citation's first line */
+  font-family: var(--condensed);
+  font-weight: 300;
+  font-size: 7pt;
+  line-height: 1.35;
 }
-.page-note { margin: 0; flex: 1; font-family: var(--condensed); font-weight: 300; font-size: 7.5pt; line-height: 1.4; }
 
 /* References */
 .page-references h2 { margin: 0 0 8mm; font-weight: 600; font-size: 14pt; }
@@ -732,9 +794,8 @@ button { font: inherit; color: inherit; }
 
 @media (max-width: 720px) {
   :root { --margin: 20px; --safe-top: 120px; --safe-bottom: 100px; --bottombar-height: 64px; }
-  .bottombar { font-size: 14px; line-height: 18px; gap: 16px; padding-top: 12px; padding-bottom: 12px; }
+  .bottombar { font-size: 14px; line-height: 18px; padding-top: 12px; padding-bottom: 12px; }
   .explore, .scattered-word { font-size: 30px; line-height: 33px; }
-  .keyword.explore { margin-top: calc(64px - 0.22em); }
   .entry + .entry { margin-top: 80px; }
   .quotation p { font-size: 30px; line-height: 33px; }
   .action-word { font-size: 14px; line-height: 18px; }
@@ -793,9 +854,10 @@ button { font: inherit; color: inherit; }
    * edge: each sheet gets the colour of its page (named pages), so nothing white shows. */
   .cover { page: cover; }
   .page-clouds { page: clouds; }
-  .page-quotation,
+  .page-quotation { page: quotation; }
   .page-references { page: watermark; }
 }
 @page cover { background: #000; }
 @page clouds { background: #262626; }
+@page quotation { background: #0e0e0e; }
 @page watermark { background: #e3e3e3; }
