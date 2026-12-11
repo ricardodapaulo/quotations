@@ -178,7 +178,7 @@ button { font: inherit; color: inherit; }
 /* 80% whether About is open or closed; 100% on hover */
 .about-button:hover { color: var(--white); }
 
-/* While reading, the title and the About icon fade out; hovering (or focusing) each one brings
+/* While reading and on the book preview, the title and the About icon fade out; hovering (or focusing) each one brings
  * it back. On touch screens the first tap reveals it (.revealed, see app.js). About stays visible
  * while it is open, so it can be closed. */
 .brand,
@@ -213,15 +213,18 @@ button { font: inherit; color: inherit; }
   line-height: 30px;
 }
 
-/* "01 of 25 citations : Towards your book": Roboto Light 18/24 at 40%, it only informs */
+/* "01 of 25 citations : Towards your book": the notes' lettering (Roboto Condensed Regular
+ * 16/20) at 30%, it only informs */
 .progress {
   margin: 0;
-  font-weight: 300;
-  font-size: 18px;
-  line-height: 24px;
+  font-family: var(--condensed);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 20px;
   white-space: nowrap;
   font-variant-numeric: tabular-nums; /* the count does not shift as it changes */
-  color: var(--white-40);
+  color: var(--white);
+  opacity: 0.3;
 }
 
 /* Once all 25 are in, Create Book takes the progress's place */
@@ -315,10 +318,10 @@ button { font: inherit; color: inherit; }
 }
 .intro.leaving { opacity: 0; }
 
-/* Roboto Light 16/22, white at 40%, centred (same on desktop and phone) */
+/* Roboto Regular 16/22, white at 40%, centred (same on desktop and phone) */
 .instructions {
   margin: 0;
-  font-weight: 300;
+  font-weight: 400;
   font-size: 16px;
   line-height: 22px;
   text-align: center;
@@ -494,20 +497,20 @@ button { font: inherit; color: inherit; }
   .stream-word { animation: none; }
 }
 
-.quotation { margin: 0; }
+.quotation { margin: 0; opacity: 0.9; } /* the citation at 90% */
 .quotation p {
   margin: 0;
   font-family: var(--serif);
   font-style: italic;
-  font-weight: 500;
+  font-weight: 400;
   font-size: 40px;
   line-height: 42px;
   color: var(--white);
 }
 
-/* Keywords in the citation text: all three get the effect and become clickable as soon as
- * the citation appears
- * (class .shimmering, set by app.js).
+/* Keywords in the citation text: all three get the effect and become clickable as soon as the
+ * citation has been written out, while its note is still being written (class .shimmering, set
+ * by app.js); the effect then comes in gently over 1.5s, never abruptly.
  * "Shimmer" effect (CodePen raghav-velan/JjgMRYY): a gradient running through the text,
  * twice as slow as the pen. To fade in without jumps, the gradient is always there but
  * all white (same as plain text); the grey tone (--shimmer-grey) comes in gradually.
@@ -527,16 +530,12 @@ button { font: inherit; color: inherit; }
   -webkit-text-fill-color: transparent;
   color: transparent;
   animation: shimmer 10s linear infinite;
-  transition: --shimmer-grey 3s ease-in-out, -webkit-text-fill-color 0.5s ease, color 0.5s ease;
+  /* In the citations the effect comes in (and goes) over 1.5s */
+  transition: --shimmer-grey 1.5s ease-in-out, -webkit-text-fill-color 0.5s ease, color 0.5s ease;
 }
 /* Only the most recent citation has the effect: on earlier ones (including the chosen excerpt)
  * the .shimmering class is removed and the text goes back to plain white. */
 .keyword.shimmering { --shimmer-grey: #5e5e5e; }
-/* In the citations the effect is on at once (no fade-in): the reader sees straight away which
- * words can be selected. It still fades out gently on earlier citations. */
-.quotation .keyword.shimmering {
-  transition: --shimmer-grey 0s, -webkit-text-fill-color 0.5s ease, color 0.5s ease;
-}
 
 .keyword[role="button"] { cursor: pointer; }
 /* Hover (or keyboard focus): the excerpt is underlined; the effect continues.
@@ -561,12 +560,15 @@ button { font: inherit; color: inherit; }
 .note {
   margin: 32px 0 0;
   font-family: var(--condensed);
-  font-weight: 300;
+  font-weight: 400;
   font-size: 16px;
   line-height: 20px;
   color: var(--white);
-  opacity: 0.2; /* the reference recedes behind the citation */
+  opacity: 0.3; /* the reference recedes behind the citation */
+  transition: opacity 0.8s ease;
 }
+/* While a new citation is being written, its note waits hidden; then it fades in (0.8s) */
+.note.waiting { opacity: 0; }
 
 
 /* ---------- Book: fixed commands + preview ---------- */

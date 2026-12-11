@@ -45,8 +45,9 @@
     $('bottombar').hidden = id === 'book';
     // On the start screen (intro, Explore, start words) the title is not a link
     $('home').disabled = id === 'start';
-    // While reading, the title and the About icon are hidden; hovering their area shows them
-    document.body.classList.toggle('reading-flow', id === 'reading');
+    // While reading and on the book preview, the title and the About icon are hidden; hovering
+    // their area shows them
+    document.body.classList.toggle('reading-flow', id === 'reading' || id === 'book');
     hideTopbar();
   }
 
@@ -463,15 +464,28 @@
   }
 
   /**
-   * Progressive reveal of a new citation and its note: the words appear one after another, each
-   * fading in (CSS .stream-word), as if written in real time, at an uneven pace: some words come
-   * quicker, some slower, now and then a short burst of a few words, and a pause after commas and
+   * Progressive reveal of a new citation: the words appear one after another, each fading in
+   * (CSS .stream-word), as if written in real time; its note then fades in as a whole. Each citation has its own tempo
+   * (quick, moderate or slow), and within it the pace is uneven: some words come quicker, some
+   * slower, now and then a short burst of a few words, and a pause after commas and
    * full stops. Only the text is wrapped, word by word, so its formatting (italics, keywords) is
    * kept; when it is done, the wrappers are removed, the text is exactly as rendered, and done()
    * runs. Only new citations get it (never on re-render).
    */
   var STREAM_START = 150;  // ms: together with the citation's rise
   var STREAM_FADE = 350;   // ms each word takes to fade in (as in .stream-word)
+  // Each citation is written at its own tempo: quick, moderate or slow (a multiplier of the
+  // pace below), never the same as the previous citation, with a little variation
+  var STREAM_TEMPOS = [0.5, 1, 1.7];
+  var lastTempo = -1;
+
+  function nextTempo() {
+    var choices = [0, 1, 2].filter(function (i) {
+      return i !== lastTempo;
+    });
+    lastTempo = choices[Math.floor(Math.random() * choices.length)];
+    return STREAM_TEMPOS[lastTempo] * (0.9 + Math.random() * 0.2);
+  }
 
   /** Time until the next word: uneven, like text arriving as it is written. */
   function streamPace(word, state) {
@@ -488,15 +502,16 @@
 
   function streamText(li, done) {
     if (reduceMotion()) return done();
-    var wrappers = [];
     var time = STREAM_START; // when the next word starts to appear
     var pace = { burst: 0 };
+    var tempo = nextTempo();
+    var wrappers; // of the part being walked
 
     function wrap(text) {
       var w = el('span', { class: 'stream-word' });
       w.style.animationDelay = Math.round(time) + 'ms';
       text.trim().split(/\s+/).forEach(function (word) {
-        time += streamPace(word, pace);
+        time += streamPace(word, pace) * tempo;
       });
       wrappers.push(w);
       return w;
@@ -525,15 +540,12 @@
         }
       });
     }
-    li.querySelectorAll('.quotation, .note').forEach(walk);
 
-    var timer = null;
-    // silent: the reader has already moved on (the citation is being deactivated)
-    li.finishStream = function (silent) {
-      clearTimeout(timer);
-      li.finishStream = null;
+    /** Removes a part's wrappers: its text is back exactly as rendered. */
+    function unwrap(part) {
+      clearTimeout(part.timer);
       var parents = [];
-      wrappers.forEach(function (w) {
+      part.wrappers.splice(0).forEach(function (w) {
         var p = w.parentNode;
         if (!p) return;
         while (w.firstChild) p.insertBefore(w.firstChild, w);
@@ -543,10 +555,37 @@
       parents.forEach(function (p) {
         p.normalize(); // back to the original text nodes
       });
-      if (!silent) done();
-    };
-    timer = setTimeout(li.finishStream, time + STREAM_FADE);
+    }
+
+    // Only the citation is written out; its note waits, hidden, and then simply fades in
+    wrappers = [];
+    walk(li.querySelector('.quotation'));
+    var quote = { wrappers: wrappers, end: time + STREAM_FADE };
+    var note = li.querySelector('.note');
+    note.classList.add('waiting');
+
+    // The citation has been written: its note fades in and its keywords get their effect at once
+    function citationWritten(silent) {
+      li.finishStream = null;
+      clearTimeout(quote.timer);
+      unwrap(quote);
+      note.classList.remove('waiting');
+      if (silent) return;
+      // The keywords have just been put back in place: let the browser settle their current
+      // (plain white) look first, so their effect then fades in instead of switching on at once
+      void li.offsetWidth;
+      window.requestAnimationFrame(function () {
+        window.requestAnimationFrame(done);
+      });
+    }
+
+    // silent: the reader has already moved on (the citation is being deactivated)
+    li.finishStream = citationWritten;
+    quote.timer = setTimeout(function () {
+      citationWritten(false);
+    }, quote.end);
   }
+
 
   /**
    * The new citation rises slightly into place (CSS .entry.new) while its words appear. While it arrives, the line
