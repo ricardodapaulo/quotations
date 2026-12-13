@@ -440,13 +440,13 @@ Agency (1.º, 1.0) · Data (2.º, 0.8) · Craft (3.º, 0.6)
 Print: III. [Un]Designer — Human Agency: Craft, Judgement, Curation
 :::
 
-> You would have to <u>hard-code rules into the computer</u>, and the computer would execute those perfectly. But with neural networks, what happens is you're still feeding rules to the machine, but it happens through the <u>**dataset**</u>. <u>You choose</u> a dataset that conveys the rules that you want to get across, then you allow the machine to try and pick up those rules. (Robbie Barrat)
+> [...] If you wanted to make a generated landscape in the ‘70s, you would have to program it into the computer, draw ground on the bottom, draw trees in the middle, and draw sky on the top of the painting. You would have to <u>hard-code rules into the computer</u>, and the computer would execute those perfectly. But with neural networks, what happens is <u>you’re still feeding rules to the machine</u>, but it happens through the <u>**dataset**</u>. [...] (Robbie Barrat)
 
 ::: traducao
-Antes, terias de <u>programar regras fixas no computador</u>, e o computador executá-las-ia na perfeição. Mas com as redes neuronais, o que acontece é que continuas a dar regras à máquina, só que isso acontece através do <u>**conjunto de dados**</u>. <u>Escolhes</u> um conjunto de dados que transmite as regras que queres passar e depois deixas que a máquina tente apreender essas regras. (Robbie Barrat)
+[...] Se quisesses fazer uma paisagem gerada nos anos 70, terias de a programar no computador, desenhar o chão em baixo, as árvores ao meio e o céu no topo da pintura. Terias de <u>programar regras fixas no computador</u>, e o computador executá-las-ia na perfeição. Mas com as redes neuronais, o que acontece é que <u>continuas a dar regras à máquina</u>, só que isso acontece através do <u>**conjunto de dados**</u>. [...] (Robbie Barrat)
 :::
 
-- Agency — não aparece no texto; identificável em: <u>“You choose”</u> / <u>«Escolhes»</u>
+- Agency — não aparece no texto; identificável em: <u>“you’re still feeding rules to the machine”</u> / <u>«continuas a dar regras à máquina»</u>
 - Data — no texto: <u>**“dataset”**</u> / <u>**«conjunto de dados»**</u>
 - Craft — não aparece no texto; identificável em: <u>“hard-code rules into the computer”</u> / <u>«programar regras fixas no computador»</u>
 

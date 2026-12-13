@@ -476,8 +476,8 @@ window.QUOTATIONS = {
       "author": "Ploin et al.",
       "year": 2022,
       "speaker": "Robbie Barrat",
-      "text": "You would have to hard-code rules into the computer, and the computer would execute those perfectly. But with neural networks, what happens is you're still feeding rules to the machine, but it happens through the dataset. You choose a dataset that conveys the rules that you want to get across, then you allow the machine to try and pick up those rules. (Robbie Barrat)",
-      "text_pt": "Antes, terias de programar regras fixas no computador, e o computador executá-las-ia na perfeição. Mas com as redes neuronais, o que acontece é que continuas a dar regras à máquina, só que isso acontece através do conjunto de dados. Escolhes um conjunto de dados que transmite as regras que queres passar e depois deixas que a máquina tente apreender essas regras. (Robbie Barrat)",
+      "text": "[...] If you wanted to make a generated landscape in the ‘70s, you would have to program it into the computer, draw ground on the bottom, draw trees in the middle, and draw sky on the top of the painting. You would have to hard-code rules into the computer, and the computer would execute those perfectly. But with neural networks, what happens is you’re still feeding rules to the machine, but it happens through the dataset. [...] (Robbie Barrat)",
+      "text_pt": "[...] Se quisesses fazer uma paisagem gerada nos anos 70, terias de a programar no computador, desenhar o chão em baixo, as árvores ao meio e o céu no topo da pintura. Terias de programar regras fixas no computador, e o computador executá-las-ia na perfeição. Mas com as redes neuronais, o que acontece é que continuas a dar regras à máquina, só que isso acontece através do conjunto de dados. [...] (Robbie Barrat)",
       "note": "Robbie Barrat, quoted in Anne Ploin et al., *AI and the Arts: How Machine Learning Is Changing Artistic Work* (Oxford: Oxford Internet Institute, University of Oxford, 2022), 35.",
       "note_short": "Robbie Barrat, quoted in Ploin et al., *AI and the Arts*, 35.",
       "bibliography": "Ploin, Anne, Rebecca Eynon, Isis Hjorth, and Michael A. Osborne. *AI and the Arts: How Machine Learning Is Changing Artistic Work*. Oxford: Oxford Internet Institute, University of Oxford, 2022.",
@@ -486,25 +486,25 @@ window.QUOTATIONS = {
           "k": "Agency",
           "w": 1.0,
           "found": false,
-          "evidence": "You choose",
-          "start": 222,
-          "end": 232
+          "evidence": "you’re still feeding rules to the machine",
+          "start": 348,
+          "end": 389
         },
         {
           "k": "Data",
           "w": 0.8,
           "found": true,
           "evidence": "dataset",
-          "start": 213,
-          "end": 220
+          "start": 418,
+          "end": 425
         },
         {
           "k": "Craft",
           "w": 0.6,
           "found": false,
           "evidence": "hard-code rules into the computer",
-          "start": 18,
-          "end": 51
+          "start": 223,
+          "end": 256
         }
       ]
     },
