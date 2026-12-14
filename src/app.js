@@ -9,7 +9,7 @@
   var engine = window.Engine.createEngine(data);
   var TOTAL = data.quotes.length; // "Create Book" is enabled once every citation has been selected
   // Subtitle of the printed book's second page, in three lines
-  var SUBTITLE_LINES = ['Perspectives On', 'Artificial Intelligence And', 'Creative Practice'];
+  var SUBTITLE_LINES = ['A Book On', 'AI and Creative Practice'];
 
   // The reader's book: one entry per citation, in the order chosen.
   // { id, k (keyword that led to it) }
@@ -854,35 +854,31 @@
     container.textContent = '';
     if (book.length === 0) return;
 
-    // Page 1, cover: the title only, on black
-    container.appendChild(el('section', { class: 'page cover' }, el('p', { class: 'cover-title', text: 'Untitled' })));
+    // Page 1, cover: the title and, below it, the subtitle in two lines, on black
+    container.appendChild(el('section', { class: 'page cover' }, [
+      el('p', { class: 'cover-title', text: 'Untitled' }),
+      el('p', { class: 'cover-subtitle' }, SUBTITLE_LINES.map(function (line) {
+        return el('span', { text: line });
+      }))
+    ]));
 
-    // Page 2: the clouds image over the whole page, with the subtitle
-    container.appendChild(el('section', { class: 'page page-clouds' }, el(
-          'p',
-          { class: 'clouds-subtitle' },
-          SUBTITLE_LINES.map(function (line) {
-            return el('span', { text: line });
-          })
-        )));
-
-    // One citation per page. Pages 1 and 2 (cover and clouds) are the front and back of one
-    // sheet, so the first citation falls on a right-hand page, the second on a left-hand one,
-    // and so on: the note sits on the inner side (towards the spine), the citation on the outer.
+    // One citation per page. The first citation is on page 2, the back of the cover, so it
+    // falls on a left-hand page, the second on a right-hand one, and so on: the note sits on
+    // the inner side (towards the spine), the citation on the outer.
     book.forEach(function (e, i) {
       var q = engine.quote(e.id);
       container.appendChild(
-        el('section', { class: 'page page-quotation ' + (i % 2 ? 'page-left' : 'page-right') }, [
+        el('section', { class: 'page page-quotation ' + (i % 2 ? 'page-right' : 'page-left') }, [
           el('p', { class: 'page-note' }, noteFor(book, i)),
           el('blockquote', { class: 'page-text' }, el('p', { text: q.text }))
         ])
       );
     });
 
-    // Bibliography of the sources used in this book
+    // References: the sources used in this book
     container.appendChild(
       el('section', { class: 'page page-references' }, [
-        el('h2', { text: 'Bibliography' }),
+        el('h2', { text: 'References' }),
         el('ul', { class: 'references-list' }, bibliography(bookQuotes(book)))
       ])
     );

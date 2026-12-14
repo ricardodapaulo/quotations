@@ -633,45 +633,29 @@ button { font: inherit; color: inherit; }
   print-color-adjust: exact;
 }
 
-/* Page 1, cover: only the title, white on black, centred */
+/* Page 1, cover: white on black; the title and, below it, the subtitle in two lines, centred
+ * in the upper part of the page */
 .cover {
-  justify-content: center;
   align-items: center;
+  padding-top: 44mm;
   background: #000;
   color: #fff;
 }
-.cover-title { margin: 0; font-weight: 600; font-size: 28pt; line-height: 1.1; color: rgba(255, 255, 255, 0.4); }
-
-/* Page 2: the site's background image fills the page; the subtitle sits in the centre */
-.page-clouds {
-  justify-content: center;
-  align-items: center;
-  background: #1b1c1d url("../assets/background.png") center / cover no-repeat;
-  color: #fff;
-}
-.clouds-subtitle {
-  margin: 0;
+.cover-title { margin: 0; font-weight: 600; font-size: 28pt; line-height: 1.1; }
+.cover-subtitle {
+  margin: 3mm 0 0;
   font-weight: 400;
-  font-size: 14pt;
-  line-height: 1.35;
+  font-size: 10.5pt;
+  line-height: 14pt;
   text-align: center;
 }
-.clouds-subtitle span { display: block; } /* three lines: Perspectives On / Artificial Intelligence And / Creative Practice */
+.cover-subtitle span { display: block; } /* two lines: A Book On / AI and Creative Practice */
 
-/* Bibliography: the clouds image as a subtle watermark (20%), behind the text */
-.page-references { position: relative; }
-.page-references::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: url("../assets/print-clouds.png") center / cover no-repeat;
-  opacity: 0.2;
-  pointer-events: none;
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
+/* References: white on black, like the citation pages */
+.page-references {
+  background: #0e0e0e;
+  color: #fff;
 }
-.page-references > * { position: relative; z-index: 1; }
 
 /* Citation pages: white on black. The note is a narrow column at the top, on the inner side
  * (towards the spine); the citation, justified, fills the outer side. Right-hand pages: note on
@@ -697,18 +681,16 @@ button { font: inherit; color: inherit; }
   margin: 0;
   font-family: var(--serif);
   font-style: italic;
-  font-weight: 500;
+  font-weight: 400;
   font-size: 17pt;
   line-height: 1.2;
-  text-align: justify;
-  -webkit-hyphens: auto;
-  hyphens: auto;
+  text-align: left; /* aligned left, ragged right, no hyphenation */
 }
 .page-note {
   margin: 0;
   padding-top: 0.25em; /* its first line sits on the citation's first line */
   font-family: var(--condensed);
-  font-weight: 300;
+  font-weight: 400;
   font-size: 7pt;
   line-height: 1.35;
 }
@@ -755,29 +737,30 @@ button { font: inherit; color: inherit; }
 .about-panel:focus { outline: none; }
 .about h2 { margin: 0 0 48px; padding-right: 56px; color: var(--white-80); font-weight: 600; font-size: 26px; line-height: 40px; }
 .about h3 { margin: 40px 0 12px; color: var(--white-80); font-weight: 600; font-size: 16px; line-height: 24px; }
-.about p { margin: 0; font-weight: 300; color: rgba(255, 255, 255, 0.6); } /* text: 60% */
+.about p { margin: 0; font-weight: 300; color: rgba(255, 255, 255, 0.8); } /* text: 80% */
 .about p + p { margin-top: 16px; }
+/* Text and references sit 16px in from the headings, so the hierarchy reads at a glance */
+.about p { padding-left: 16px; }
+.about strong { font-weight: 400; } /* the project's name, at the start of the text */
 .about-references {
   margin: 0;
-  padding: 0;
+  padding: 0 0 0 16px;
   list-style: none;
   font-weight: 300;
   font-size: 14px;
   line-height: 20px;
-  color: rgba(255, 255, 255, 0.6); /* text: 60% */
+  color: rgba(255, 255, 255, 0.8); /* text: 80% */
 }
 .about-references li { margin: 0 0 10px; padding: 0; text-indent: 0; text-align: left; overflow-wrap: anywhere; }
 
-/* Student and academic information: at the very bottom of the panel, discreet */
-.about-credits {
-  margin: auto 0 0;
-  padding-top: 48px;
+/* Student and academic information: right after the About text, at 90% */
+.about .about-credits {
+  margin: 32px 0 0;
   font-weight: 300;
   font-size: 14px;
   line-height: 20px;
-  color: rgba(255, 255, 255, 0.2); /* 20% */
+  color: rgba(255, 255, 255, 0.9); /* 90% */
 }
-.about .about-credits { margin: auto 0 0; color: rgba(255, 255, 255, 0.2); } /* at the very bottom, 20% */
 .about-credits span { display: block; }
 
 @keyframes fade-in {
@@ -855,11 +838,9 @@ button { font: inherit; color: inherit; }
   /* Browsers round the sheet size, which can leave a hairline beyond the page at the bottom
    * edge: each sheet gets the colour of its page (named pages), so nothing white shows. */
   .cover { page: cover; }
-  .page-clouds { page: clouds; }
   .page-quotation { page: quotation; }
-  .page-references { page: watermark; }
+  .page-references { page: quotation; }
 }
 @page cover { background: #000; }
-@page clouds { background: #262626; }
 @page quotation { background: #0e0e0e; }
-@page watermark { background: #e3e3e3; }
+
