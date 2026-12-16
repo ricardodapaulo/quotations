@@ -863,8 +863,8 @@ button { font: inherit; color: inherit; }
   .bottombar { font-size: 14px; line-height: 18px; padding-top: 12px; padding-bottom: 12px; }
   .explore, .scattered-word { font-size: 30px; line-height: 33px; }
   .quotation p { font-size: 30px; line-height: 33px; }
-  .action-word { font-size: 14px; line-height: 18px; }
-  .action-word::after { inset: -13px -12px; } /* at least 44px tall to the touch */
+  .action-word { font-size: 24px; line-height: 30px; }
+  .action-word::after { inset: -7px -12px; } /* at least 44px tall to the touch */
   .book-preview { gap: 24px; padding-top: calc(var(--topbar-height) + 32px); padding-bottom: calc(var(--bottombar-height) + 32px); }
   /* The panel covers the whole width: the title goes below the top bar (clear of "[Un]Titled") */
   .about-panel { padding-top: calc(var(--topbar-height) + 24px); }
@@ -878,9 +878,9 @@ button { font: inherit; color: inherit; }
   .book-preview .page { zoom: 0.35; }
 }
 
-/* Too narrow for the group to sit between the title and the About icon without touching them:
- * it moves just below the top bar, still centred, with the same spacing. */
-@media (max-width: 520px) {
+/* Too narrow for the group (24px) to sit between the title and the About icon with room to
+ * spare: it moves just below the top bar, still centred, with the same spacing. */
+@media (max-width: 600px) {
   .actions { top: var(--topbar-height); height: 40px; }
   .book-preview { padding-top: calc(var(--topbar-height) + 40px + 24px); }
 }
