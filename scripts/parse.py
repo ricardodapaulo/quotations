@@ -7,8 +7,8 @@ The markdown is the single source of data. This script only reads, validates and
 it never changes, reorders or invents quotations or keywords.
 The "::: print" blocks (chapters and sections of the PDF) are ignored on purpose.
 
-The markdown itself is written in Portuguese, so the markers matched below
-("palavras-chave", "traducao", "nota", "no texto:", ...) are part of the data format.
+The markers matched below ("::: keywords", "::: note", "::: bibliography", "in the text:",
+"not in the text; identifiable in:", ...) are part of the data format.
 
 If any validation fails, the script lists every error and exits with
 code 1, without writing any file.
@@ -27,21 +27,21 @@ OUT_JS = ROOT / "data" / "quotations.js"
 EXPECTED_QUOTES = 25
 EXPECTED_KEYWORDS = 24
 EXPECTED_WEIGHTS = [1.0, 0.8, 0.6]
-EXPECTED_PLACES = ["1.º", "2.º", "3.º"]
+EXPECTED_PLACES = ["1st", "2nd", "3rd"]
 
 HEADING_RE = re.compile(r"^### (Q\d{2}) — (.+), (\d{4})\s*$")
-SPEAKER_RE = re.compile(r"\(citando ([^)]+)\)")
-KEYWORD_RE = re.compile(r"^(.+?) \((\d\.º), (\d(?:\.\d)?)\)$")
-# "- Intelligence — no texto: <u>**“intelligence”**</u> / <u>**«inteligência»**</u>"
-IN_TEXT_RE = re.compile(r"^- (.+?) — no texto: .*?“(.+?)”")
-# "- Critique — não aparece no texto; identificável em: <u>“EN excerpt”</u> / <u>«PT excerpt»</u>"
-EXCERPT_RE = re.compile(r"^- (.+?) — não aparece no texto; identificável em: <u>“(.+?)”</u>")
+SPEAKER_RE = re.compile(r"\(quoting ([^)]+)\)")
+KEYWORD_RE = re.compile(r"^(.+?) \((\d(?:st|nd|rd)), (\d(?:\.\d)?)\)$")
+# "- Intelligence — in the text: <u>**“intelligence”**</u>"
+IN_TEXT_RE = re.compile(r"^- (.+?) — in the text: .*?“(.+?)”")
+# "- Critique — not in the text; identifiable in: <u>“excerpt”</u>"
+EXCERPT_RE = re.compile(r"^- (.+?) — not in the text; identifiable in: <u>“(.+?)”</u>")
 UNDERLINE_RE = re.compile(r"</?u>|\*\*")
 # Span marked in the text: <u>**word**</u> (the word appears) or <u>excerpt</u>
 MARK_RE = re.compile(r"<u>(\*\*)?(.+?)(?:\*\*)?</u>")
 # Chicago bibliography entry: "Surname, Name. Title. … Year. …"
 BIB_RE = re.compile(r"^[^,.]+, [^.]+\. ")
-VOCAB_RE = re.compile(r"^Vocabulário \((\d+)\): (.+)$", re.MULTILINE)
+VOCAB_RE = re.compile(r"^Vocabulary \((\d+)\): (.+)$", re.MULTILINE)
 
 
 def split_quote_sections(text):
@@ -53,7 +53,7 @@ def split_quote_sections(text):
             current = [line]
             sections.append(current)
         elif line.startswith("## ") and current is not None:
-            current = None  # e.g. "## Bibliography" closes the last quotation
+            current = None  # a "## " heading closes the last quotation
         elif current is not None:
             current.append(line)
     return sections
@@ -100,7 +100,7 @@ def parse_section(lines, errors):
     if block_name is not None:
         errors.append(f"{qid}: block '::: {block_name}' was not closed with ':::'")
 
-    for required in ("palavras-chave", "traducao", "nota", "nota-curta", "bibliografia"):
+    for required in ("keywords", "note", "bibliography"):
         if not blocks.get(required):
             errors.append(f"{qid}: missing block '::: {required}'")
     if not quote_lines:
@@ -120,14 +120,12 @@ def parse_section(lines, errors):
         last = m.end()
     text_parts.append(UNDERLINE_RE.sub("", raw[last:]))
     text = "".join(text_parts)
-    # Notes follow the Chicago Manual of Style (notes and bibliography):
-    # full note on the first citation of a source, shortened note afterwards,
+    # Notes follow the Chicago Manual of Style (notes and bibliography): the full note, always,
     # and one bibliography entry per source. *…* marks italics.
-    note = blocks.get("nota", "")
-    note_short = blocks.get("nota-curta", "")
-    bibliography = blocks.get("bibliografia", "")
+    note = blocks.get("note", "")
+    bibliography = blocks.get("bibliography", "")
     author = SPEAKER_RE.sub("", heading_author).strip()
-    for name, value in (("nota", note), ("nota-curta", note_short), ("bibliografia", bibliography)):
+    for name, value in (("note", note), ("bibliography", bibliography)):
         if value and (not value.endswith((".", ".”")) or value.count("*") % 2):
             errors.append(f"{qid}: '::: {name}' must end with a full stop and close every *italic*: {value!r}")
     if note and str(year) not in note:
@@ -136,7 +134,7 @@ def parse_section(lines, errors):
         errors.append(f"{qid}: bibliography entry should read 'Surname, Name. Title. … {year}': {bibliography!r}")
 
     keywords = []
-    raw_keywords = blocks.get("palavras-chave", "")
+    raw_keywords = blocks.get("keywords", "")
     parts = [p.strip() for p in raw_keywords.split("·")] if raw_keywords else []
     for part in parts:
         km = KEYWORD_RE.match(part)
@@ -151,9 +149,7 @@ def parse_section(lines, errors):
         "year": year,
         "speaker": speaker_match.group(1).strip() if speaker_match else None,
         "text": text,
-        "text_pt": UNDERLINE_RE.sub("", blocks.get("traducao", "")),
         "note": note,
-        "note_short": note_short,
         "bibliography": bibliography,
         "keywords": keywords,
         "_evidence": evidence,

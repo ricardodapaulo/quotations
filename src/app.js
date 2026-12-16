@@ -1,5 +1,5 @@
 /*
- * app.js — the Untitled interface.
+ * app.js — the [Un]Titled interface.
  * All of the selection logic lives in engine.js; this file only renders and keeps the book.
  */
 (function () {
@@ -8,8 +8,10 @@
   var data = window.QUOTATIONS;
   var engine = window.Engine.createEngine(data);
   var TOTAL = data.quotes.length; // "Create Book" is enabled once every citation has been selected
-  // Subtitle of the printed book's second page, in three lines
-  var SUBTITLE_LINES = ['A Book On', 'AI and Creative Practice'];
+  // Subtitle on the printed book's cover
+  var SUBTITLE = 'Reflections on AI and Creative Agency';
+  // Rights statement: in About and after the References heading of the printed book
+  var RIGHTS = 'All citations included in this book are the work of their respective authors or copyright holders. Their use is duly identified and acknowledged, and does not imply the transfer of any intellectual property rights.';
 
   // The reader's book: one entry per citation, in the order chosen.
   // { id, k (keyword that led to it) }
@@ -83,17 +85,14 @@
 
   /**
    * Note for the i-th citation of the book (numbered 1, 2, 3… in reading order):
-   * the full note the first time a source appears, the shortened note afterwards.
+   * the author, the work and the year (no pages), even when the source has appeared before.
    */
   function noteFor(entries, i) {
     var q = engine.quote(entries[i].id);
-    var seen = entries.slice(0, i).some(function (e) {
-      return engine.quote(e.id).bibliography === q.bibliography;
-    });
-    return [i + 1 + '. '].concat(richText(seen ? q.note_short : q.note));
+    return [i + 1 + '. '].concat(richText(q.note));
   }
 
-  /** Bibliography entries, alphabetical; a repeated author is replaced by a 3-em dash. */
+  /** Bibliography entries, alphabetical; every entry is complete (a repeated author is written in full). */
   function bibliography(quotes) {
     var key = function (s) {
       return s.replace(/[*“”‘’]/g, '').replace(/\. (The|A|An) /, '. ');
@@ -105,12 +104,8 @@
     list.sort(function (a, b) {
       return key(a).localeCompare(key(b), 'en');
     });
-    var previous = null;
     return list.map(function (entry) {
-      var author = entry.match(/^[^.]+\./)[0];
-      var text = author === previous ? '———.' + entry.slice(author.length) : entry;
-      previous = author;
-      return el('li', null, richText(text));
+      return el('li', null, richText(entry));
     });
   }
 
@@ -129,53 +124,18 @@
     return cssNumber('--safe-top', 160);
   }
 
-  /**
-   * Space before the 1st citation and after the last: enough to centre them on screen,
-   * without ever sitting under the title. A single citation that fits on screen does not scroll.
-   */
-  function adjustSpacing() {
-    var trail = $('trail');
-    var entries = trail.children;
-    if (!entries.length) {
-      trail.style.paddingTop = trail.style.paddingBottom = '';
-      return;
-    }
-    var visible = $('trail-scroll').clientHeight;
-    if (!visible) return; // hidden screen: adjusted when it is shown again
-    var safeBottom = cssNumber('--safe-bottom', 120);
-    var first = entries[0].offsetHeight;
-    var last = entries[entries.length - 1].offsetHeight;
-    trail.style.paddingTop = Math.max(safeTop(), (visible - first) / 2) + 'px';
-    trail.style.paddingBottom = Math.max(safeBottom, (visible - last) / 2) + 'px';
-  }
-
   function reduceMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   }
 
-  /**
-   * Scrolls the reading screen to entry li, centred on screen.
-   * If the citation is taller than the free space, aligns it just below the title.
-   */
-  function scrollToEntry(li, smooth) {
-    var scroller = $('trail-scroll');
-    var visible = scroller.clientHeight;
-    var safe = safeTop();
-    var top = li.offsetTop + $('trail').offsetTop; // the list is the entry's offsetParent
-    var target = li.offsetHeight <= visible - 2 * safe
-      ? top + li.offsetHeight / 2 - visible / 2
-      : top - safe;
-    scroller.scrollTo({ top: target, behavior: smooth && !reduceMotion() ? 'smooth' : 'auto' });
-  }
-
   // ---------- Start ----------
 
-  var EXPLORE_DELAY = 2000;   // ms between the text starting to appear and "Explore"
+  var EXPLORE_DELAY = 0;      // ms between the last word and "Explore": straight after
   var FIELD = 0.8;            // the start words' field (80% of the screen, centred): the words themselves then span at least 70%
   var GROUP_SIZE = 6;         // start words that get the effect together (24 words: 4 groups)
   var GROUP_TURN = 6000;      // ms during which each group has the effect
   var introTimer = null;
-  var typing = false;         // the opening text is still fading in
+  var typing = false;         // the opening text is still being written
   var shimmerTimer = null;
   var shimmerQueue = [];      // groups still to come in this round
   var shimmerGroup = [];      // the group that has the effect now
@@ -197,16 +157,47 @@
     elem.style.animation = '';
   }
 
-  /** Opening text: it fades in slowly as a whole; "Explore" appears at the end. */
+  var INTRO_START = 400;   // ms before the opening text starts to appear
+  var INTRO_TIME = 3000;   // ms the whole opening text takes to appear
+
+  /**
+   * Splits the opening text into words (once), wrapped like the citations' words (.stream-word),
+   * so each keeps its place from the start and the lines never shift. Spaces stay plain text.
+   */
+  function introWords(p) {
+    if (!p.introWords) {
+      p.introWords = [];
+      [].slice.call(p.children).forEach(function (sentence) {
+        var text = sentence.textContent;
+        sentence.textContent = '';
+        text.split(/(\s+)/).forEach(function (part) {
+          if (!part) return;
+          if (/^\s+$/.test(part)) return sentence.appendChild(document.createTextNode(part));
+          var w = el('span', { class: 'stream-word', text: part });
+          sentence.appendChild(w);
+          p.introWords.push(w);
+        });
+        // Screen readers get the sentence whole, not word by word
+        sentence.setAttribute('aria-label', text);
+      });
+    }
+    return p.introWords;
+  }
+
+  /**
+   * Opening text: written with the citations' effect, word by word, each word fading in, at the
+   * same uneven pace (bursts of quick words, pauses after commas and full stops), scaled so the
+   * whole text takes about 3 seconds; "Explore" appears as soon as it has been written.
+   */
   function startIntro() {
     var p = $('instructions');
-    p.classList.remove('shown', 'instant');
+    p.classList.remove('shown');
+    var words = introWords(p);
 
     var explore = $('explore');
     explore.classList.remove('visible', 'shimmering');
     $('intro').hidden = false;
     $('intro').classList.remove('leaving');
-    void p.offsetWidth;
 
     typing = true;
 
@@ -219,19 +210,26 @@
     }
 
     // A click (or Enter/Space/Esc) before "Explore" shows both at once
-    startIntro.skip = function () {
-      p.classList.add('instant');
-      showExplore();
-    };
-    if (reduceMotion()) return startIntro.skip();
-    // The text starts fading in; "Explore" follows 2s after it starts appearing
-    introTimer = setTimeout(function () {
-      p.classList.add('shown');
-      introTimer = setTimeout(showExplore, EXPLORE_DELAY);
-    }, 400);
+    startIntro.skip = showExplore;
+    if (reduceMotion()) return showExplore();
+
+    // The citations' pace, scaled so the last word has faded in after INTRO_TIME
+    var pace = { burst: 0 };
+    var t = 0;
+    var starts = words.map(function (w) {
+      var at = t;
+      t += streamPace(w.textContent, pace);
+      return at;
+    });
+    var scale = (INTRO_TIME - STREAM_FADE) / (starts[starts.length - 1] || 1);
+    words.forEach(function (w, i) {
+      w.style.animationDelay = Math.round(INTRO_START + starts[i] * scale) + 'ms';
+    });
+    // The text is written: "Explore" follows straight away
+    introTimer = setTimeout(showExplore, INTRO_START + INTRO_TIME + EXPLORE_DELAY);
   }
 
-  /** Clicking the screen (or Enter/Space/Esc) while the text fades in shows it all. */
+  /** Clicking the screen (or Enter/Space/Esc) while the text is written shows it all. */
   function skipIntro(ev) {
     if (!typing) return;
     if (ev.type === 'keydown' && ['Enter', ' ', 'Escape'].indexOf(ev.key) < 0) return;
@@ -429,13 +427,13 @@
   // ---------- Reading ----------
 
   /** The reader chose keyword k: ask the engine for the next citation. */
-  function choose(k) {
+  function choose(k, drawn) {
     var H = book.map(function (e) {
       return e.id;
     });
-    var result = engine.next(k, H);
-    if (!result.quote) return;
-    book.push({ id: result.quote.id, k: k });
+    var quote = drawn || engine.next(k, H).quote;
+    if (!quote) return;
+    book.push({ id: quote.id, k: k });
     stopShimmerRotation();
     hidePreview();
 
@@ -446,26 +444,26 @@
 
     showScreen('reading');
     var li = renderEntry(book[book.length - 1], book.length);
-    // The words that can be chosen get their effect (and become clickable) only once the
-    // citation and its note have been fully revealed
+    // Each word or excerpt that can be chosen gets its effect (and becomes clickable) as soon as
+    // it has appeared; once the citation has been written, any one still waiting gets it too
     streamText(li, function () {
       revealKeywords(li);
     });
     arrive(li);
+    // The first citation sits at the top (32px below the top bar) and the others appear below
+    // it: the screen never scrolls by itself, the reader scrolls
     trail.appendChild(li);
-    adjustSpacing();
     updateCreateBook();
     drawTrailLine();
 
     window.requestAnimationFrame(function () {
-      scrollToEntry(li, book.length > 1);
       li.focus({ preventScroll: true });
     });
   }
 
   /**
    * Progressive reveal of a new citation: the words appear one after another, each fading in
-   * (CSS .stream-word), as if written in real time; its note then fades in as a whole. Each citation has its own tempo
+   * (CSS .stream-word), as if written in real time; its note fades in as a whole together with the last word. Each citation has its own tempo
    * (quick, moderate or slow), and within it the pace is uneven: some words come quicker, some
    * slower, now and then a short burst of a few words, and a pause after commas and
    * full stops. Only the text is wrapped, word by word, so its formatting (italics, keywords) is
@@ -507,8 +505,10 @@
     var tempo = nextTempo();
     var wrappers; // of the part being walked
 
+    var lastStart = 0; // when the last word starts to appear
     function wrap(text) {
       var w = el('span', { class: 'stream-word' });
+      lastStart = time;
       w.style.animationDelay = Math.round(time) + 'ms';
       text.trim().split(/\s+/).forEach(function (word) {
         time += streamPace(word, pace) * tempo;
@@ -533,21 +533,33 @@
           // A keyword appears as a whole, in its turn: its shimmer is painted by the keyword
           // itself, so it cannot be hidden word by word from inside
           var w = wrap(child.textContent);
+          w.keyword = true;
           node.replaceChild(w, child);
           w.appendChild(child);
+          // It can be chosen (and gets its effect) as soon as it has appeared, without waiting
+          // for the rest of the citation
+          if (!child.classList.contains('inactive')) {
+            keywordTimers.push(setTimeout(revealKeyword, lastStart + STREAM_FADE, child));
+          }
         } else if (child.nodeType === 1) {
           walk(child);
         }
       });
     }
 
-    /** Removes a part's wrappers: its text is back exactly as rendered. */
+    /** Removes a part's wrappers: its text is back exactly as rendered. A keyword's wrapper stays
+     * (only its fade is removed): moving the keyword would restart its effect with a jump. */
     function unwrap(part) {
       clearTimeout(part.timer);
       var parents = [];
       part.wrappers.splice(0).forEach(function (w) {
         var p = w.parentNode;
         if (!p) return;
+        if (w.keyword) {
+          w.classList.remove('stream-word');
+          w.style.animationDelay = '';
+          return;
+        }
         while (w.firstChild) p.insertBefore(w.firstChild, w);
         p.removeChild(w);
         if (parents.indexOf(p) < 0) parents.push(p);
@@ -558,18 +570,27 @@
     }
 
     // Only the citation is written out; its note waits, hidden, and then simply fades in
+    var keywordTimers = [];
     wrappers = [];
     walk(li.querySelector('.quotation'));
     var quote = { wrappers: wrappers, end: time + STREAM_FADE };
     var note = li.querySelector('.note');
     note.classList.add('waiting');
 
-    // The citation has been written: its note fades in and its keywords get their effect at once
+    // The note does not wait for the citation to settle: it starts to fade in together with the
+    // last word
+    function showNote() {
+      clearTimeout(quote.noteTimer);
+      note.classList.remove('waiting');
+    }
+
+    // The citation has been written: its keywords get their effect at once
     function citationWritten(silent) {
       li.finishStream = null;
       clearTimeout(quote.timer);
+      keywordTimers.forEach(clearTimeout);
       unwrap(quote);
-      note.classList.remove('waiting');
+      showNote();
       if (silent) return;
       // The keywords have just been put back in place: let the browser settle their current
       // (plain white) look first, so their effect then fades in instead of switching on at once
@@ -581,6 +602,7 @@
 
     // silent: the reader has already moved on (the citation is being deactivated)
     li.finishStream = citationWritten;
+    quote.noteTimer = setTimeout(showNote, lastStart);
     quote.timer = setTimeout(function () {
       citationWritten(false);
     }, quote.end);
@@ -693,8 +715,7 @@
     var last = n >= TOTAL;
     var text = textWithKeywords(q, !last);
     // Last citation: no more choices, but the word or excerpt that connects it to the previous
-    // one is underlined (no effect: only Create Book has it), and the line runs through it on to
-    // Create Book
+    // one is underlined (no effect: only Create Book has it); the line ends there
     if (last) {
       var k = connectingKeyword(q, entry.k);
       text.querySelectorAll('.keyword').forEach(function (c) {
@@ -710,9 +731,77 @@
     ]);
   }
 
+  // ---------- A full path at once (the hidden "25") ----------
+
+  // Paths already generated (their citations, in order), so each click gives a different one;
+  // kept in the browser, so it holds across visits too
+  var PATHS_KEY = 'untitled-paths';
+  var PATH_TRIES = 200;
+
+  function seenPaths() {
+    try {
+      return JSON.parse(localStorage.getItem(PATHS_KEY)) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function savePaths(list) {
+    try {
+      localStorage.setItem(PATHS_KEY, JSON.stringify(list));
+    } catch (e) { /* private mode: only this visit remembers them */ }
+  }
+
+  /**
+   * One random way from the current citation to the 25th: at each step a random keyword of the
+   * last citation among those that still lead to an unread citation, and the engine's choice for
+   * it (its own random draw on ties). Returns the steps, or null if it reaches a dead end.
+   */
+  function drawPath() {
+    var ids = book.map(function (e) { return e.id; });
+    var last = book[book.length - 1].id;
+    var steps = [];
+    while (ids.length < TOTAL) {
+      var options = shuffle(engine.quote(last).keywords.map(function (kw) { return kw.k; }));
+      var step = null;
+      for (var i = 0; i < options.length && !step; i++) {
+        var quote = engine.next(options[i], ids).quote;
+        if (quote) step = { k: options[i], quote: quote };
+      }
+      if (!step) return null;
+      steps.push(step);
+      ids.push(step.quote.id);
+      last = step.quote.id;
+    }
+    return { steps: steps, key: ids.join(' ') };
+  }
+
+  /**
+   * Click on "25": the book is completed from where the reader is, along a path never generated
+   * before. Once every path has been generated (no new one turns up), the memory starts again.
+   * The citations appear at once; only the last one is written word by word.
+   */
+  function completePath() {
+    if (!book.length || bookReady()) return;
+    var seen = seenPaths();
+    var path = null;
+    for (var t = 0; t < PATH_TRIES; t++) {
+      var p = drawPath();
+      if (p && seen.indexOf(p.key) < 0) { path = p; break; }
+      if (p && !path) path = p; // already generated: kept only in case no new one is found
+    }
+    if (!path) return;
+    if (seen.indexOf(path.key) >= 0) seen = []; // all of them have been generated: start again
+    seen.push(path.key);
+    savePaths(seen);
+    path.steps.forEach(function (step) {
+      choose(step.k, step.quote);
+    });
+  }
+
   // ---------- Progress ("01 of 25 citations"), then Create Book ----------
 
-  /** Whether every citation has been selected (Create Book appears and the line reaches it). */
+  /** Whether every citation has been selected (Create Book appears). */
   function bookReady() {
     return book.length >= TOTAL;
   }
@@ -722,11 +811,51 @@
     return (n < 10 ? '0' : '') + n;
   }
 
+  var FLIP_TIME = 900; // ms the count takes to roll (as in the CSS: 0.1s + 0.8s)
+
+  /**
+   * Shows the count; when it changes on screen, it rolls upwards: the old number rises and fades
+   * out while the new one rises from below into place (both share one spot, so nothing jumps).
+   */
+  function setCount(box, text, animate) {
+    var current = box.querySelector('.flip-face:not(.flip-out)');
+    if (current && current.textContent === text) return;
+    // A page still turning away from a quick earlier change goes at once
+    [].forEach.call(box.querySelectorAll('.flip-out'), function (f) {
+      f.remove();
+    });
+    var face = el('span', { class: 'flip-face', text: text });
+    if (!current || !animate || reduceMotion()) {
+      if (current) current.remove();
+      box.appendChild(face);
+      return;
+    }
+    current.classList.add('flip-out');
+    face.classList.add('flip-in');
+    box.appendChild(face);
+    setTimeout(function () {
+      current.remove();
+      face.classList.remove('flip-in');
+    }, FLIP_TIME);
+  }
+
   function updateCreateBook() {
     var button = $('create-book');
     var ready = bookReady();
     var progress = $('progress');
-    progress.textContent = twoDigits(book.length) + ' of ' + TOTAL + ' citations : Towards your book';
+    // "01 of 25" (the number large and bold) and, below it, "Citations : Towards Your Book":
+    // built once; afterwards only the count changes
+    if (!progress.firstChild) {
+      progress.appendChild(el('span', { class: 'progress-count' }, [
+        el('span', { class: 'progress-n' }),
+        // The spaces go with "of", so they have its (small) size
+        el('span', { class: 'progress-of', text: ' of ' }),
+        el('span', { class: 'progress-total', text: String(TOTAL), onclick: completePath })
+      ]));
+      progress.appendChild(el('span', { class: 'progress-label', text: 'Citations : Towards Your Book' }));
+    }
+    // It rolls only when the counter is already on screen (not on its first appearance)
+    setCount(progress.querySelector('.progress-n'), twoDigits(book.length), !progress.hidden);
     // Only from the first citation on
     progress.hidden = ready || book.length === 0;
     button.hidden = !ready;
@@ -735,7 +864,7 @@
     button.classList.toggle('shimmering', ready);
   }
 
-  // ---------- Dotted line joining the selected words and excerpts ----------
+  // ---------- Line joining the selected words and excerpts ----------
 
   // Centres of the chosen words and excerpts, in the list's content space (scroll included)
   var trailPoints = [];
@@ -743,21 +872,52 @@
   /**
    * Draws a thin, solid straight line through every chosen word or excerpt, from the first
    * citation on, in the order in which they were selected, always touching the middle of its
-   * (first) word: see anchorRect.
-   * When the last of the 25 citations has been selected, it
-   * also runs from the last one to the Create Book button, so the reader is led there.
+   * (first) word: see anchorRect. Its last connection is the last citation's word or excerpt
+   * (it never runs on to the Create Book button).
    * The SVG lives inside the scrolling area, behind the list, so the line scrolls together with
    * the text and always runs behind it. Points are in the coordinates of the scrolled content.
    */
   function drawTrailLine() {
     if ($('reading').hidden) return;
     var scroller = $('trail-scroll');
+    adjustScrollRoom();
     // Not yet inside a citation that is still arriving (it is moving)
     trailPoints = [].map.call($('trail').querySelectorAll('.entry:not(.arriving) .keyword.chosen'), function (c) {
       return contentPoint(anchorRect(c));
     });
-    $('trail-lines').style.height = scroller.scrollHeight + 'px';
+    // The line's layer takes the content's height (measured without it, so it never adds scroll)
+    var lines = $('trail-lines');
+    lines.style.height = '0';
+    lines.style.height = scroller.scrollHeight + 'px';
     updateLine();
+  }
+
+  /**
+   * Room after the last citation. While the citations fit on screen (above the bottom bar) there
+   * is none, so the screen does not scroll at all; once they reach past it, the reader can scroll
+   * up until the last citation has almost gone (its end 32px below the top bar). Once the 25th
+   * citation is in, the scroll stops with its end 48px above Create Book.
+   */
+  function adjustScrollRoom() {
+    var trail = $('trail');
+    var visible = $('trail-scroll').clientHeight;
+    var last = trail.lastElementChild;
+    if (!last || !visible) {
+      trail.style.paddingBottom = '0px';
+      return;
+    }
+    var end = trail.offsetTop + last.offsetTop + last.offsetHeight; // without any room after it
+    var button = $('create-book');
+    if (bookReady() && !button.hidden) {
+      // The last citation: the scroll stops with its end 48px above Create Book
+      var scroller = $('trail-scroll');
+      var target = button.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 48;
+      trail.style.paddingBottom = (end <= target ? 0 : Math.max(0, visible - target)) + 'px';
+      return;
+    }
+    var fits = end <= visible - cssNumber('--safe-bottom', 120);
+    var stop = cssNumber('--topbar-height', 57) + 32;
+    trail.style.paddingBottom = (fits ? 0 : Math.max(0, visible - stop)) + 'px';
   }
 
   /**
@@ -821,15 +981,9 @@
     }
   }
 
-  /**
-   * Writes the line. The chosen items scroll with the content, but the Create Book button is
-   * fixed, so the last segment (only once Create Book is enabled) is recomputed on scroll.
-   */
+  /** Writes the line (its points scroll with the content, so nothing is recomputed on scroll). */
   function updateLine() {
-    var points = trailPoints.slice();
-    if (points.length && bookReady() && !$('trail').querySelector('.arriving')) {
-      points.push(contentPoint($('create-book').getBoundingClientRect()));
-    }
+    var points = trailPoints;
     var value = points.length > 1 ? points.map(function (p) {
       return p.x.toFixed(1) + ',' + p.y.toFixed(1);
     }).join(' ') : '';
@@ -837,29 +991,17 @@
     if (line.getAttribute('points') !== value) line.setAttribute('points', value);
   }
 
-  /** On scroll, only the segment to Create Book moves: at most once per frame, and only when it exists. */
-  var lineFrame = 0;
-  function followScroll() {
-    if (lineFrame || !bookReady() || !trailPoints.length) return;
-    lineFrame = window.requestAnimationFrame(function () {
-      lineFrame = 0;
-      updateLine();
-    });
-  }
-
   // ---------- Book: preview and printing ----------
 
-  /** Builds the book's A5 pages in the given container (preview or print). */
+  /** Builds the book's A4 pages in the given container (preview or print). */
   function buildBook(container) {
     container.textContent = '';
     if (book.length === 0) return;
 
-    // Page 1, cover: the title and, below it, the subtitle in two lines, on black
+    // Page 1, cover: the title and, below it, the subtitle, aligned left, on black
     container.appendChild(el('section', { class: 'page cover' }, [
-      el('p', { class: 'cover-title', text: 'Untitled' }),
-      el('p', { class: 'cover-subtitle' }, SUBTITLE_LINES.map(function (line) {
-        return el('span', { text: line });
-      }))
+      el('p', { class: 'cover-title', text: '[Un]Titled' }),
+      el('p', { class: 'cover-subtitle', text: SUBTITLE })
     ]));
 
     // One citation per page. The first citation is on page 2, the back of the cover, so it
@@ -875,10 +1017,11 @@
       );
     });
 
-    // References: the sources used in this book
+    // References: the rights statement (the same as in About), then the sources used in this book
     container.appendChild(
       el('section', { class: 'page page-references' }, [
         el('h2', { text: 'References' }),
+        el('p', { class: 'references-rights', text: RIGHTS }),
         el('ul', { class: 'references-list' }, bibliography(bookQuotes(book)))
       ])
     );
@@ -888,17 +1031,17 @@
     if (book.length < TOTAL) return;
     var preview = $('book-preview');
     buildBook(preview);
+    readingScroll = $('trail-scroll').scrollTop;
     showScreen('book');
     preview.scrollTop = 0;
   }
 
-  /** Back arrow: returns to the reading screen, at the last citation. */
+  /** Back: returns to the reading screen where the reader left it (no automatic scroll). */
+  var readingScroll = 0;
   function backToReading() {
     if (book.length === 0) return;
     showScreen('reading');
-    adjustSpacing();
-    var last = $('trail').lastElementChild;
-    if (last) scrollToEntry(last, false);
+    $('trail-scroll').scrollTop = readingScroll;
     drawTrailLine();
   }
 
@@ -917,7 +1060,7 @@
     showWords();
   }
 
-  /** Printing (or cancelling) keeps the reader on the current screen: only New Book starts a new book. */
+  /** Printing (or cancelling) keeps the reader on the current screen: only Refresh starts a new book. */
   function preparePrint() {
     buildBook($('book-print'));
   }
@@ -928,7 +1071,7 @@
   }
 
 
-  // ---------- About: the quotation-mark icon opens and closes it ----------
+  // ---------- About: the quotation mark (“ to open, ” to close) ----------
 
   function buildAbout() {
     var list = $('about-references');
@@ -985,17 +1128,16 @@
   }, true);
   $('trail').addEventListener('click', onKeywordChoice);
   $('trail').addEventListener('keydown', onKeywordChoice);
-  $('trail-scroll').addEventListener('scroll', followScroll, { passive: true });
   if (window.ResizeObserver) new ResizeObserver(function () {
     drawTrailLine();
   }).observe($('trail'));
   window.addEventListener('resize', function () {
-    adjustSpacing();
     drawTrailLine();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(scatterWords, 150);
   });
   $('explore').addEventListener('click', explore);
+
   $('start').addEventListener('click', skipIntro);
   document.addEventListener('keydown', function (ev) {
     if (ev.key === 'Escape' && aboutIsOpen()) {
@@ -1007,7 +1149,6 @@
   // Fonts change the height of the citations: recompute once they have loaded
   if (document.fonts && document.fonts.ready) {
     document.fonts.ready.then(function () {
-      adjustSpacing();
       scatterWords();
       drawTrailLine();
     });

@@ -3,15 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Untitled — A book of citations</title>
+  <title>[Un]Titled</title>
   <!-- Favicon: a black square with square corners -->
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/favicon-32.png" type="image/png" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@1,400;1,500&family=Roboto+Condensed:ital,wght@0,300;0,400;1,300;1,400&family=Roboto:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&display=swap">
-  <link rel="stylesheet" href="src/style.css?v=48">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500;1,600;1,700&family=Roboto+Condensed:ital,wght@0,300;0,400;1,300;1,400&family=Roboto:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&display=swap">
+  <link rel="stylesheet" href="src/style.css?v=119">
 </head>
 <body>
   <!-- Background image with a slow zoom and blur; the 50% overlay sits on top -->
@@ -21,19 +21,18 @@
 
     <header class="topbar">
       <!-- The title returns straight to the start words (no confirmation) -->
-      <button type="button" id="home" class="brand" aria-label="Untitled, back to the start">Untitled</button>
+      <button type="button" id="home" class="brand" aria-label="[Un]Titled, back to the start">[Un]Titled</button>
       <button type="button" id="about-toggle" class="about-button" aria-label="About" aria-expanded="false" aria-controls="about">
-        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true" focusable="false">
-          <path d="M19.4992 4.83472V16.5H26.1651C26.1651 20.1811 23.1803 23.1659 19.4992 23.1659V28.1653C25.9421 28.1653 31.1645 22.943 31.1645 16.5V4.83472H19.4992ZM2.83447 16.5H9.50036C9.50036 20.1811 6.51559 23.1659 2.83447 23.1659V28.1653C9.27744 28.1653 14.4998 22.943 14.4998 16.5V4.83472H2.83447V16.5Z" fill-rule="evenodd" clip-rule="evenodd" fill="currentColor"/>
-        </svg>
+        <!-- The citations\' quotation marks: open while About is closed, closed to close it -->
+        <span class="about-mark about-mark-open" aria-hidden="true">“</span><span class="about-mark about-mark-close" aria-hidden="true">”</span>
       </button>
     </header>
 
     <main id="content">
-      <!-- Start: the text fades in, "Explore" appears with the shimmer effect;
+      <!-- Start: the text is written word by word (as the citations), "Explore" appears with the shimmer effect;
            on click, the words scatter across the screen -->
       <section id="start" class="screen scroll" aria-label="Start">
-        <h1 class="visually-hidden">Untitled — A book of citations</h1>
+        <h1 class="visually-hidden">[Un]Titled</h1>
         <div id="intro" class="intro">
           <p id="instructions" class="instructions"><span>Start by selecting words or fragments.</span> <span>Follow their connections and bring together 25 quotes to create your own book.</span></p>
           <button type="button" id="explore" class="explore keyword">Explore</button>
@@ -43,7 +42,7 @@
 
       <!-- Reading: the chosen citations stack in a vertical scroll -->
       <section id="reading" class="screen reading-screen" aria-label="Reading" hidden>
-        <!-- Dotted line joining the selected words and excerpts, drawn behind the text -->
+        <!-- Line joining the selected words and excerpts, drawn behind the text -->
         <div id="trail-scroll" class="trail-scroll scroll">
           <svg id="trail-lines" class="trail-lines" aria-hidden="true" focusable="false">
             <polyline id="trail-line" class="trail-line" points=""/>
@@ -59,26 +58,26 @@
         <div class="actions">
           <button type="button" id="back" class="action-word action-back" aria-label="Back to the citations">Back</button>
           <button type="button" id="print" class="action-word">Print</button>
-          <button type="button" id="new-book" class="action-word">New Book</button>
+          <button type="button" id="new-book" class="action-word" aria-label="Refresh: start a new book">Refresh</button>
         </div>
         <div id="book-preview" class="book-preview scroll"></div>
       </section>
     </main>
 
-    <!-- Bottom bar, centred: how many citations have been collected ("01 of 25 citations :
-         Towards your book"), from the first citation on; once all 25 are in, it gives way to Create Book. -->
+    <!-- Bottom bar, centred: how many citations have been collected ("01 of 25" and, below it,
+         "Citations : Towards Your Book"), from the first citation on; once all 25 are in, it gives way to Create Book. -->
     <footer id="bottombar" class="bottombar">
       <p id="progress" class="progress" aria-live="polite" hidden></p>
       <button type="button" id="create-book" class="create-book" hidden>Create Book</button>
     </footer>
 
-    <!-- About: opened and closed by the quotation-mark icon; covers 80% of the screen -->
+    <!-- About: opened by the opening quotation mark and closed by the closing one -->
     <div id="about" class="about" role="dialog" aria-modal="true" aria-labelledby="about-title" hidden>
       <div class="about-panel" tabindex="-1">
         <h2 id="about-title">About</h2>
-        <p><strong>Untitled — A Book on AI and Creative Practice</strong> is an editorial project developed through two complementary components: web and print.</p>
-        <p>The web component consists of a website that brings together 25 quotations by researchers, artists and designers, proposing a critical approach to Generative Artificial Intelligence. Drawing on different perspectives, it presents fragments of thought that question the opacity of this technology and its impact on creative processes.</p>
-        <p>Rather than presenting the quotations as isolated content, the website establishes relationships between them, allowing ideas, authors and themes to intersect and giving rise to different reading paths. In this way, it invites the discovery of new connections and the development of different interpretations, encouraging reflection on the designer’s place in an increasingly shared creative process with machines.</p>
+        <p><strong>[Un]Titled: Reflections on AI and Creative Agency</strong> is an editorial project developed through two complementary components: a digital and a printed one.</p>
+        <p>The digital component consists of a website that brings together 25 quotations by researchers, artists and designers, exploring different perspectives on Generative Artificial Intelligence, its opacity and its impact on creative processes. Through the multiple connections established between the quotations, the website allows for different reading paths, offering a non-linear reading experience. As they navigate the website, users build their own paths, which give rise to a personalised booklet that can be saved as a PDF or printed.</p>
+        <p>The printed component takes the form of a book that brings together and compiles content, ideas and reflections by various authors on the relationship between Artificial Intelligence and creative practice, with particular attention to the role and agency of the designer in this context.</p>
         <!-- Student and academic information, right after the About text -->
         <p class="about-credits">
           <span>Ricardo Paulo</span>
@@ -86,17 +85,18 @@
           <span>Faculty of Fine Arts, University of Lisbon</span>
           <span>Project I and Laboratory I</span>
         </p>
-        <h3>Bibliographic References</h3>
+        <h3>References</h3>
+        <p class="about-rights">All citations included in this project are the work of their respective authors or copyright holders. Their use is duly identified and acknowledged, and does not imply the transfer of any intellectual property rights.</p>
         <ul id="about-references" class="about-references"></ul>
       </div>
     </div>
   </div>
 
-  <!-- A5 pages for printing (generated by app.js; only visible when printing) -->
+  <!-- A4 pages for printing (generated by app.js; only visible when printing) -->
   <div id="book-print"></div>
 
-  <script src="data/quotations.js?v=48"></script>
-  <script src="src/engine.js?v=48"></script>
-  <script src="src/app.js?v=48"></script>
+  <script src="data/quotations.js?v=119"></script>
+  <script src="src/engine.js?v=119"></script>
+  <script src="src/app.js?v=119"></script>
 </body>
 </html>
