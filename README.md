@@ -1,6 +1,5 @@
-# [Un]Titled — a book of citations
+# [Un]Titled — Reflections on AI and Creative Agency
 
-*Perspectives on Artificial Intelligence and Creative Practice*
 
 A web application in which each reader composes their own book of citations on artificial intelligence and creative practice by choosing keywords. Once all 25 citations have been selected, the book can be previewed and printed in A5.
 
