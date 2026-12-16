@@ -695,22 +695,22 @@ button { font: inherit; color: inherit; }
   print-color-adjust: exact;
 }
 
-/* Page 1, cover: white on black; the title and, below it, the subtitle in two lines, centred
- * in the upper part of the page */
-/* Cover: on black, aligned left, in the citations' font (measured from the reference design):
- * the title in Cormorant Garamond Italic Bold 36pt, its baseline 60mm from the top and its
- * letters 31mm from the left edge; the subtitle in Italic Regular 22pt, its baseline 13.25mm
- * (37.6pt) below the title's */
+/* Page 1, cover (measured from the reference design): on black, in the citations' font, in the
+ * lower part of the page, the block aligned left. The title in Cormorant Garamond Italic Bold
+ * 36pt; the subtitle upright, SemiBold 22pt, on one line (119.1mm wide), ending where the notes
+ * end, on the 23mm margin (187mm from the left edge), so the block starts 67.9mm from the left.
+ * The subtitle's baseline sits 28mm above the bottom edge and 13.9mm (39.4pt) below the title's. */
 .cover {
+  justify-content: flex-end;
   align-items: flex-start;
-  padding: 48.2mm 23mm 20mm 31mm;
+  padding: 0 8mm 25.5mm 67.9mm;
   background: #000;
   color: #fff;
   font-family: var(--serif);
-  font-style: italic;
+  white-space: nowrap;
 }
-.cover-title { margin: 0; font-weight: 700; font-size: 36pt; line-height: 44pt; }
-.cover-subtitle { margin: 5.5pt 0 0; font-weight: 400; font-size: 22pt; line-height: 28pt; }
+.cover-title { margin: 0; font-style: italic; font-weight: 700; font-size: 36pt; line-height: 44pt; }
+.cover-subtitle { margin: 7.8pt 0 0; font-style: normal; font-weight: 600; font-size: 22pt; line-height: 28pt; }
 
 /* References: white on black, like the citation pages */
 .page-references {

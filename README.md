@@ -72,7 +72,7 @@ The fonts come from Google Fonts (an internet connection is needed; without it t
 ### Printed book (A4)
 
 - 27 pages, white on black, with no date or page numbers: the cover, one citation per page, and the references.
-- Cover (black): aligned left. The title "[Un]Titled" in Cormorant Garamond Bold Italic 36pt (baseline 60mm from the top, 31mm from the left edge) and, below it, the subtitle "Reflections on AI and Creative Agency" in Italic Regular 22pt (baseline about 13mm below the title's).
+- Cover (black): the title and subtitle in the lower part of the page, as one block aligned left. The title "[Un]Titled" in Cormorant Garamond Bold Italic 36pt and, below it (baselines 13.9mm apart), the subtitle "Reflections on AI and Creative Agency" upright, in Cormorant Garamond SemiBold 22pt, on one line, its baseline 28mm above the bottom edge. The subtitle ends where the notes end, on the 23mm margin, so the block starts 67.9mm from the left edge.
 - Citation pages: the first citation is on the back of the cover (a left-hand page), then right and left alternate. Margins 25mm (top and bottom) and 23mm (sides); the note in a 34mm column on the inner side (towards the spine), 17mm from the citation, which fills a 113mm column on the outer side.
   - Citation: Cormorant Garamond Italic Regular 29.5pt, line height 1.2, aligned left, without hyphenation. One size for every citation, calculated so that a citation takes about 2/3 of the page (the median citation is 200mm tall; 2/3 of the page is 198mm; the shortest is about 175mm, the longest 225mm).
   - Note: Roboto Condensed Regular 10pt; the top of its first line is level with the top of the citation's capitals.
