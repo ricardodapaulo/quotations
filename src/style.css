@@ -151,8 +151,8 @@ button { font: inherit; color: inherit; }
   border: 0;
   background: none;
   cursor: pointer;
-  font-family: var(--serif); /* the citations' font: Cormorant Garamond Italic, in Bold */
-  font-style: italic;
+  font-family: var(--serif); /* the citations' font: Cormorant Garamond, upright, in Bold */
+  font-style: normal;
   font-weight: 700;
   font-size: 36px;
   line-height: 44px;
@@ -195,7 +195,7 @@ button { font: inherit; color: inherit; }
 /* 80% whether About is open or closed; 100% on hover */
 .about-button:hover { color: var(--white); }
 
-/* While reading and on the book preview, the title and the About icon fade out; hovering (or focusing) each one brings
+/* On the book preview (not while reading), the title and the About icon fade out; hovering (or focusing) each one brings
  * it back. On touch screens the first tap reveals it (.revealed, see app.js). About stays visible
  * while it is open, so it can be closed. */
 .brand,
@@ -219,7 +219,7 @@ button { font: inherit; color: inherit; }
   bottom: 0;
   z-index: 3;
   min-height: var(--bottombar-height);
-  pointer-events: none; /* no background: the scroll passes underneath */
+  pointer-events: none; /* no background: the scroll passes underneath, blurred (.bottombar-blur) */
   display: flex;
   align-items: flex-end; /* the counter and Create Book sit on the bottom edge (with their own room) */
   justify-content: center;
@@ -230,10 +230,65 @@ button { font: inherit; color: inherit; }
   line-height: 30px;
 }
 
-/* "01 of 25 citations : Towards your book": the notes' lettering (Roboto Condensed Regular
- * 16/20) at 30%, it only informs */
+/* Progressive blur behind the counter (and Create Book): 200px tall from the bottom edge on
+ * desktop (up to 16px above the counter's box on small screens), strongest at the bottom and fading to none at the top. Six layers, each
+ * blurring a little more over a shorter, overlapping band from the bottom (soft masks), so the
+ * blur grows gently, without visible steps. Only while the counter or Create Book is shown. */
+.bottombar-blur {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 200px; /* on desktop: 200px from the bottom edge (small screens: see below) */
+  z-index: -1;
+  pointer-events: none;
+}
+.bottombar:has(> .progress:not([hidden])) .bottombar-blur,
+.bottombar:has(> .create-book:not([hidden])) .bottombar-blur { display: block; }
+.bottombar-blur span {
+  position: absolute;
+  inset: 0;
+}
+.bottombar-blur span:nth-child(1) {
+  -webkit-backdrop-filter: blur(0.5px);
+  backdrop-filter: blur(0.5px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 40%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 0%, #000 40%, transparent 100%);
+}
+.bottombar-blur span:nth-child(2) {
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 85%);
+  mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 85%);
+}
+.bottombar-blur span:nth-child(3) {
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 20%, transparent 68%);
+  mask-image: linear-gradient(to top, #000 0%, #000 20%, transparent 68%);
+}
+.bottombar-blur span:nth-child(4) {
+  -webkit-backdrop-filter: blur(3.5px);
+  backdrop-filter: blur(3.5px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 12%, transparent 52%);
+  mask-image: linear-gradient(to top, #000 0%, #000 12%, transparent 52%);
+}
+.bottombar-blur span:nth-child(5) {
+  -webkit-backdrop-filter: blur(5.5px);
+  backdrop-filter: blur(5.5px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 6%, transparent 36%);
+  mask-image: linear-gradient(to top, #000 0%, #000 6%, transparent 36%);
+}
+.bottombar-blur span:nth-child(6) {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 0%, transparent 22%);
+  mask-image: linear-gradient(to top, #000 0%, #000 0%, transparent 22%);
+}
+
 /* Citation counter, centred in two lines, in the citations' font (Cormorant Garamond Italic):
- * the number large and bold with "of 25" beside it, and "Citations : Towards Your Book" below */
+ * "01 of 25" in bold (the numbers at the citations' size, "of" 22px), and "Citations Towards Your Book" below */
 .progress {
   margin: 0;
   padding-bottom: 22px; /* the second line's baseline 27px above the bottom edge */
@@ -244,17 +299,12 @@ button { font: inherit; color: inherit; }
   font-style: italic;
   font-weight: 500;
   white-space: nowrap;
-  color: var(--white-80); /* the title's opacity */
+  color: var(--white); /* full opacity */
 }
-.progress-count { font-size: 36px; line-height: 60px; } /* the total, "25", not bold */
+.progress-count { font-weight: 700; font-size: 40px; line-height: 54px; } /* "01 of 25", all bold; the numbers at the citations' size (40px; 30px on small screens) */
 .progress-of { font-size: 22px; }
-/* "25": completes the book along a new path when clicked, without looking clickable (no pointer,
- * no hover effect, no outline) */
-.progress-total { pointer-events: auto; cursor: default; -webkit-user-select: none; user-select: none; }
 .progress-n {
   display: inline-grid; /* the old and the new number share one cell: nothing moves around them */
-  font-weight: 700;
-  font-size: 68px;
   /* Room for the widest count ("08", 0.89em), each number set against "of": "of 25" never
    * shifts as the count changes (tabular figures would space this font's digits too widely) */
   min-width: 0.9em;
@@ -288,21 +338,18 @@ button { font: inherit; color: inherit; }
   border: 0;
   background: none;
   font: inherit;
-  /* The type of the counter's first number: Cormorant Garamond Italic Bold, 68px */
+  /* Cormorant Garamond Italic Bold, at the citations' size (40px; 30px on small screens) */
   font-family: var(--serif);
   font-style: italic;
   font-weight: 700;
-  font-size: 68px;
+  font-size: 40px;
   line-height: 1;
-  /* In the place of the counter's first number: on the same baseline (69px above the bottom edge) */
-  margin-bottom: 56px;
+  /* In the place of the counter's first number: on the same baseline (66px above the bottom edge) */
+  margin-bottom: 59px;
   white-space: nowrap;
-  color: var(--white);
-  opacity: 0.8;
+  color: var(--white); /* 100%, like the counter */
   cursor: pointer;
-  transition: opacity 0.3s ease;
 }
-.create-book:hover { opacity: 1; }
 /* The same shimmer as the keywords (gradient running through the text) */
 .create-book.shimmering {
   background: linear-gradient(135deg, #ffffff, #5e5e5e, #ffffff);
@@ -528,7 +575,7 @@ button { font: inherit; color: inherit; }
 }
 
 .entry { padding: 0 var(--margin); }
-.entry + .entry { margin-top: 36px; }
+.entry + .entry { margin-top: 42px; }
 .entry:focus { outline: none; }
 /* A new citation emerges gently: a slight rise, starting just after the scroll towards it
  * begins, while its words appear one after another */
@@ -766,6 +813,15 @@ button { font: inherit; color: inherit; }
    * capitals: in the citation's first line (29.5pt Cormorant, line-height 1.2) the capitals start
    * 8.55pt down, in the note's (10pt Roboto Condensed, 1.35) 3.1pt down */
   padding-top: 5.45pt;
+  /* Hanging indent: the number hangs in a 1.5em column ("25." fits), and every line of the note
+   * (the first after the number, and the following ones) starts at the same place */
+  padding-left: 1.5em;
+  text-indent: -1.5em;
+}
+.page-note .note-n {
+  display: inline-block;
+  width: 1.5em;
+  text-indent: 0;
 }
 
 /* References */
@@ -822,7 +878,6 @@ button { font: inherit; color: inherit; }
 .about p + p { margin-top: 16px; }
 /* Text and references sit 16px in from the headings, so the hierarchy reads at a glance */
 .about p { padding-left: 16px; }
-.about strong { font-style: italic; font-weight: 500; } /* the project's name, at the start of the text: Roboto Medium Italic */
 /* Rights statement, right after the References heading: 24px above the list */
 .about .about-rights { margin: 0 0 24px; }
 .about-references {
@@ -863,6 +918,9 @@ button { font: inherit; color: inherit; }
   .bottombar { font-size: 14px; line-height: 18px; padding-top: 12px; padding-bottom: 12px; }
   .explore, .scattered-word { font-size: 30px; line-height: 33px; }
   .quotation p { font-size: 30px; line-height: 33px; }
+  .create-book { font-size: 30px; margin-bottom: 57px; } /* on the count's baseline */
+  .bottombar-blur { top: -4px; height: auto; } /* 16px above the counter's (or Create Book's) box: the bar has 12px of padding on top */
+  .progress-count { font-size: 30px; line-height: 48px; }
   .action-word { font-size: 24px; line-height: 30px; }
   .action-word::after { inset: -7px -12px; } /* at least 44px tall to the touch */
   .book-preview { gap: 24px; padding-top: calc(var(--topbar-height) + 32px); padding-bottom: calc(var(--bottombar-height) + 32px); }

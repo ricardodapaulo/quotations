@@ -47,14 +47,14 @@
     $('bottombar').hidden = id === 'book';
     // On the start screen (intro, Explore, start words) the title is not a link
     $('home').disabled = id === 'start';
-    // While reading and on the book preview, the title and the About icon are hidden; hovering
-    // their area shows them
-    document.body.classList.toggle('reading-flow', id === 'reading' || id === 'book');
+    // On the book preview the title and the About icon are hidden; hovering their area shows
+    // them. While reading they stay visible.
+    document.body.classList.toggle('reading-flow', id === 'book');
     hideTopbar();
   }
 
   /**
-   * Touch screens have no hover: while reading, the first tap on the hidden title or About icon
+   * Touch screens have no hover: on the book preview, the first tap on the hidden title or About icon
    * only reveals it (for a few seconds); a second tap uses it.
    */
   var revealTimer = null;
@@ -89,7 +89,7 @@
    */
   function noteFor(entries, i) {
     var q = engine.quote(entries[i].id);
-    return [i + 1 + '. '].concat(richText(q.note));
+    return [el('span', { class: 'note-n', text: i + 1 + '. ' })].concat(richText(q.note));
   }
 
   /** Bibliography entries, alphabetical; every entry is complete (a repeated author is written in full). */
@@ -427,11 +427,11 @@
   // ---------- Reading ----------
 
   /** The reader chose keyword k: ask the engine for the next citation. */
-  function choose(k, drawn) {
+  function choose(k) {
     var H = book.map(function (e) {
       return e.id;
     });
-    var quote = drawn || engine.next(k, H).quote;
+    var quote = engine.next(k, H).quote;
     if (!quote) return;
     book.push({ id: quote.id, k: k });
     stopShimmerRotation();
@@ -451,14 +451,28 @@
     });
     arrive(li);
     // The first citation sits at the top (32px below the top bar) and the others appear below
-    // it: the screen never scrolls by itself, the reader scrolls
+    // it; once they no longer fit on screen, the screen glides to the new one
     trail.appendChild(li);
     updateCreateBook();
     drawTrailLine();
 
     window.requestAnimationFrame(function () {
+      scrollToEntry(li);
       li.focus({ preventScroll: true });
     });
+  }
+
+  /**
+   * Brings a new citation into view: its top 32px below the top bar, where the first one sits.
+   * While the citations fit on screen there is no room to scroll, so nothing moves; at the end
+   * the scroll stops where adjustScrollRoom allows (the 25th citation's end above Create Book).
+   */
+  function scrollToEntry(li) {
+    var scroller = $('trail-scroll');
+    var top = $('trail').offsetTop + li.offsetTop; // the list is the entry's offsetParent
+    var target = top - cssNumber('--topbar-height', 57) - 32;
+    if (target <= scroller.scrollTop) return; // already in view: never scroll back up
+    scroller.scrollTo({ top: target, behavior: reduceMotion() ? 'auto' : 'smooth' });
   }
 
   /**
@@ -731,74 +745,6 @@
     ]);
   }
 
-  // ---------- A full path at once (the hidden "25") ----------
-
-  // Paths already generated (their citations, in order), so each click gives a different one;
-  // kept in the browser, so it holds across visits too
-  var PATHS_KEY = 'untitled-paths';
-  var PATH_TRIES = 200;
-
-  function seenPaths() {
-    try {
-      return JSON.parse(localStorage.getItem(PATHS_KEY)) || [];
-    } catch (e) {
-      return [];
-    }
-  }
-
-  function savePaths(list) {
-    try {
-      localStorage.setItem(PATHS_KEY, JSON.stringify(list));
-    } catch (e) { /* private mode: only this visit remembers them */ }
-  }
-
-  /**
-   * One random way from the current citation to the 25th: at each step a random keyword of the
-   * last citation among those that still lead to an unread citation, and the engine's choice for
-   * it (its own random draw on ties). Returns the steps, or null if it reaches a dead end.
-   */
-  function drawPath() {
-    var ids = book.map(function (e) { return e.id; });
-    var last = book[book.length - 1].id;
-    var steps = [];
-    while (ids.length < TOTAL) {
-      var options = shuffle(engine.quote(last).keywords.map(function (kw) { return kw.k; }));
-      var step = null;
-      for (var i = 0; i < options.length && !step; i++) {
-        var quote = engine.next(options[i], ids).quote;
-        if (quote) step = { k: options[i], quote: quote };
-      }
-      if (!step) return null;
-      steps.push(step);
-      ids.push(step.quote.id);
-      last = step.quote.id;
-    }
-    return { steps: steps, key: ids.join(' ') };
-  }
-
-  /**
-   * Click on "25": the book is completed from where the reader is, along a path never generated
-   * before. Once every path has been generated (no new one turns up), the memory starts again.
-   * The citations appear at once; only the last one is written word by word.
-   */
-  function completePath() {
-    if (!book.length || bookReady()) return;
-    var seen = seenPaths();
-    var path = null;
-    for (var t = 0; t < PATH_TRIES; t++) {
-      var p = drawPath();
-      if (p && seen.indexOf(p.key) < 0) { path = p; break; }
-      if (p && !path) path = p; // already generated: kept only in case no new one is found
-    }
-    if (!path) return;
-    if (seen.indexOf(path.key) >= 0) seen = []; // all of them have been generated: start again
-    seen.push(path.key);
-    savePaths(seen);
-    path.steps.forEach(function (step) {
-      choose(step.k, step.quote);
-    });
-  }
-
   // ---------- Progress ("01 of 25 citations"), then Create Book ----------
 
   /** Whether every citation has been selected (Create Book appears). */
@@ -843,16 +789,16 @@
     var button = $('create-book');
     var ready = bookReady();
     var progress = $('progress');
-    // "01 of 25" (the number large and bold) and, below it, "Citations : Towards Your Book":
+    // "01 of 25" (in bold) and, below it, "Citations Towards Your Book":
     // built once; afterwards only the count changes
     if (!progress.firstChild) {
       progress.appendChild(el('span', { class: 'progress-count' }, [
         el('span', { class: 'progress-n' }),
         // The spaces go with "of", so they have its (small) size
         el('span', { class: 'progress-of', text: ' of ' }),
-        el('span', { class: 'progress-total', text: String(TOTAL), onclick: completePath })
+        el('span', { class: 'progress-total', text: String(TOTAL) })
       ]));
-      progress.appendChild(el('span', { class: 'progress-label', text: 'Citations : Towards Your Book' }));
+      progress.appendChild(el('span', { class: 'progress-label', text: 'Citations Towards Your Book' }));
     }
     // It rolls only when the counter is already on screen (not on its first appearance)
     setCount(progress.querySelector('.progress-n'), twoDigits(book.length), !progress.hidden);
