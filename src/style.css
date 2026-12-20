@@ -533,6 +533,13 @@ button { font: inherit; color: inherit; }
   flex: 1;
   position: relative;
 }
+/* Progressive blur at the top while reading, behind the title and the About icon, so they stay
+ * readable over the citations scrolling beneath them: from the top edge to 16px below the top bar
+ * (the first citation, 32px below it, is never blurred) */
+.reading-screen .reading-blur {
+  height: calc(var(--topbar-height) + 16px);
+  z-index: 2;
+}
 
 /* Thin, solid white line (60% opacity) joining the selected words and excerpts, and, once all
  * 25 citations are in, the last one to the Create Book button.
@@ -870,6 +877,16 @@ button { font: inherit; color: inherit; }
   animation: slide-in 0.35s ease both;
 }
 .about-panel:focus { outline: none; }
+/* Progressive blur at the top of the panel, behind the title and the About icon, so they stay
+ * readable over the text scrolling beneath them: from the top edge to 16px below the top bar.
+ * "About" itself sits above it (z-index), so it stays sharp; the rest of the text passes beneath. */
+.about .about-blur {
+  left: auto;
+  right: 0;
+  width: min(560px, 100%);
+  height: calc(var(--topbar-height) + 16px);
+}
+.about h2 { position: relative; z-index: 2; }
 /* "About": as Back, Print and Refresh (Cormorant Garamond Italic Bold 32/40) */
 .about h2 { margin: 0 0 32px; padding-right: 56px; color: var(--white-80); font-style: italic; font-weight: 700; font-size: 32px; line-height: 40px; }
 /* "References": the citations' font, upright, less prominent than "About" (Bold 24/32), 24px above its content */
