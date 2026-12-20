@@ -61,18 +61,16 @@
   // ---------- Progressive blurs: only while there is text beneath them ----------
 
   /**
-   * Each blur shows only while some of the text of the area it covers lies beneath it (a citation
-   * or note passing under the top bar or the counter, a book page under Back, Print and Refresh,
-   * the About text under its title): with nothing beneath it there is nothing to blur, so the same
-   * rule works at any screen size. The blurs at the top also wait for a scroll: before it, the
-   * text is where it was laid out, clear of the commands, and is never blurred.
+   * The reading screen has blurs behind the title and the About icon, and behind the counter (or
+   * Create Book); the About panel, behind "About" and the icon. Each shows only while a citation or note lies beneath it: with nothing
+   * beneath it there is nothing to blur, so the same rule works at any screen size. The top one
+   * also waits for a scroll: before it, the citations are where they were laid out, never blurred.
    * Checked on scroll, on resize and when the content changes.
    */
   var BLURS = [
     { blur: '.reading-blur', items: '#trail > li > *', scroller: '#trail-scroll' },
     { blur: '.bottombar-blur', items: '#trail > li > *' },
-    { blur: '#book > .top-blur', items: '#book-preview .page', scroller: '#book-preview' },
-    { blur: '.about-blur', items: '.about-panel > :not(h2)', scroller: '.about-panel' } // "About" sits above its blur
+    { blur: '.about-blur', items: '.about-body > *', scroller: '.about-body' }
   ];
   var blurFrame = 0;
   function updateBlurs() {
@@ -1101,10 +1099,12 @@
       else $(id).removeAttribute('inert');
     });
     updateBlurs();
+    // On small screens "About" takes the place of the site name (CSS .about-open)
+    document.documentElement.classList.toggle('about-open', open);
     if (open) {
-      var panel = $('about').querySelector('.about-panel');
-      panel.scrollTop = 0;
-      panel.focus({ preventScroll: true });
+      var body = $('about').querySelector('.about-body');
+      body.scrollTop = 0;
+      body.focus({ preventScroll: true });
     } else {
       toggle.focus({ preventScroll: true });
     }
@@ -1134,13 +1134,12 @@
     new ResizeObserver(function () {
       drawTrailLine();
     }).observe($('trail'));
-    // Citations added, pages built, the About text laid out: the blurs check what is beneath them
+    // Citations added or laid out again, the About text laid out: the blurs check what is beneath them
     var blurWatch = new ResizeObserver(updateBlurs);
     blurWatch.observe($('trail'));
-    blurWatch.observe($('book-preview'));
-    blurWatch.observe($('about').querySelector('.about-panel'));
+    blurWatch.observe($('about').querySelector('.about-body'));
   }
-  // Any scroll (the citations, the book preview, the About panel) moves text under the blurs
+  // Scrolling the citations or the About text moves text under the blurs
   document.addEventListener('scroll', updateBlurs, { capture: true, passive: true });
   window.addEventListener('resize', function () {
     updateBlurs();
