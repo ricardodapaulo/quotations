@@ -37,15 +37,15 @@ The fonts come from Google Fonts (an internet connection is needed; without it t
 
 ### Top bar
 
-- Site name "[Un]Titled": Cormorant Garamond Bold (upright) 36/44, 80%, the same on desktop and mobile. It is also the way home (except on the start screen, where it is plain text): a click returns straight to the start words with an empty book, without confirmation.
+- Site name "[Un]Titled": Cormorant Garamond Medium (upright) 36/44, 80%, the same on desktop and mobile. It is also the way home (except on the start screen, where it is plain text): a click returns straight to the start words with an empty book, without confirmation.
 - About: a quotation mark in Cormorant Garamond Italic Regular 96px (80%, 100% on hover): the opening mark “ opens the About panel and the closing mark ” closes it.
-- While reading they stay visible. On the book preview, the site name and the quotation mark fade out; hovering (or focusing) each one brings it back. On touch screens the first tap reveals it for a few seconds and a second tap uses it. The quotation mark stays visible while the panel is open.
+- The site name and the quotation mark are always visible, on every screen.
 
 ### Start
 
 - Background: the image zooms in and out slowly (100% ↔ 115%) and blurs progressively as it zooms in (a pre-blurred copy fades in), sharpening again as it zooms out; a 50% black overlay sits on top. Turned off when the system asks for reduced motion.
 - Opening text: Cormorant Garamond Italic SemiBold 22/28, 60%, centred, in a 348px column; the second sentence starts on a new line. It is written word by word, with the citations' effect (each word fading in, at an uneven pace: bursts of quick words, pauses after commas and full stops), in about 3 seconds; every word keeps its place from the start, so the lines never shift. "Explore" (Cormorant Garamond Italic Medium 40/42, with the keywords' shimmer) appears 48px below it as soon as the last word has appeared. A click (or Enter, Space, Escape) shows everything at once.
-- Start words: the 24 keywords (Cormorant Garamond Italic Medium 40/42), scattered over a field in the centre of the screen (80% of it, within the space between the title and the bottom bar; larger only when the words need it), never touching. The shimmer runs on random groups of 6 words at a time (new groups every round, never repeating the words that have just had it). Choosing one starts the book.
+- Start words: the 24 keywords (Cormorant Garamond Italic Medium 40/42, at 80%), scattered over a field in the centre of the screen (80% of it, within the space between the title and the bottom bar; larger only when the words need it), never touching. The shimmer runs on random groups of 6 words at a time (new groups every round, never repeating the words that have just had it). Choosing one starts the book.
 
 ### Reading
 
@@ -64,17 +64,17 @@ The fonts come from Google Fonts (an internet connection is needed; without it t
 
 ### Book preview
 
-- "Back", "Print" and "Refresh": Cormorant Garamond Bold Italic 32/40, 80%, one group centred on the top bar, on the title's line, 32px apart (24/30 on screens up to 720px wide; just below the top bar on screens up to 600px wide).
+- "Back", "Print" and "Refresh": Cormorant Garamond Medium Italic 32/40, 80%, one group centred on the top bar, on the title's line, 32px apart (24/30 on screens up to 720px wide; just below the top bar on screens up to 600px wide).
 - The A4 pages scroll across the whole screen and pass behind the transparent bars. On phones they are scaled down to fit the width (42%; 35% on screens under 375px).
 - "Print" prints the book or saves it as a PDF; afterwards (or after Cancel) the reader stays on the preview. "Back" returns to the citations, where the reader left them. "Refresh" starts a new book at once (no confirmation), at the start words.
 
 ### Printed book (A4)
 
 - 27 pages, white on black, with no date or page numbers: the cover, one citation per page, and the references.
-- Cover (black): the title and subtitle in the lower part of the page, as one block aligned left. The title "[Un]Titled" in Cormorant Garamond Bold Italic 36pt and, below it (baselines 13.9mm apart), the subtitle "Reflections on AI and Creative Agency" upright, in Cormorant Garamond SemiBold 22pt, on one line, its baseline 28mm above the bottom edge. The subtitle ends where the notes end, on the 23mm margin, so the block starts 67.9mm from the left edge.
+- Cover (black): the title and subtitle at the top of the page, upright, in Cormorant Garamond Medium. The title "[Un]Titled" at 46pt, its baseline 40mm from the top edge, starting 24.6mm from the left; below it the subtitle "Reflections on AI and Creative Agency" at 23pt, on one line, its baseline 54.5mm from the top, starting 53.5mm from the left.
 - Citation pages: the first citation is on the back of the cover (a left-hand page), then right and left alternate. Margins 25mm (top and bottom) and 23mm (sides); the note in a 34mm column on the inner side (towards the spine), 17mm from the citation, which fills a 113mm column on the outer side.
   - Citation: Cormorant Garamond Italic Regular 29.5pt, line height 1.2, aligned left, without hyphenation. One size for every citation, calculated so that a citation takes about 2/3 of the page (the median citation is 200mm tall; 2/3 of the page is 198mm; the shortest is about 175mm, the longest 225mm).
-  - Note: Roboto Condensed Regular 10pt; the top of its first line is level with the top of the citation's capitals. Hanging indent: the number hangs in a 1.5em column, and every line of the note starts at the same place.
+  - Note: Roboto Condensed Regular 10pt; the top of its first line is level with the top of the citation's capitals.
 - References: "References" in Cormorant Garamond Bold 28pt, upright; then the rights statement ("All citations included in this book are the work of their respective authors or copyright holders…") and the sources used, in Cormorant Garamond Medium 14pt, upright (italic only where the Chicago style requires it, as in titles), each with a hanging indent of 2em.
 
 ### Notes and bibliography
@@ -84,7 +84,7 @@ Chicago Manual of Style, 17th edition (notes and bibliography), without web addr
 ### About panel
 
 - Opened by the quotation mark, on the right side, full height (full width on small screens). Escape or a click outside the panel also closes it.
-- "About": Cormorant Garamond Bold Italic 32/40 (as Back, Print and Refresh), 80%, on the line of the quotation mark (below the top bar on small screens), 32px above the text.
+- "About": Cormorant Garamond Bold Italic 32/40, 80%, on the line of the quotation mark (below the top bar on small screens), 32px above the text.
 - Text: Roboto Regular 16/22, 80%, 16px in from the headings.
 - Student and academic details: Roboto Regular 16/20, 80%, 32px below the text.
 - "References": Cormorant Garamond Bold 24/32, upright and smaller than "About", 80%. Below it the rights statement ("All citations included in this project…") and the references, both Roboto Regular 16/22 at 80%; each reference with a Chicago hanging indent of 2em, italic only where the style requires it.

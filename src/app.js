@@ -6,6 +6,13 @@
   'use strict';
 
   var data = window.QUOTATIONS;
+
+  // Safari's engine (Safari on the Mac, and every browser on iPhone and iPad) does not blur behind a
+  // masked element: there the progressive blurs are built from plain bands (CSS .banded-blur)
+  var ua = navigator.userAgent;
+  if (/AppleWebKit/.test(ua) && !/Chrome|Chromium|Android/.test(ua)) {
+    document.documentElement.classList.add('banded-blur');
+  }
   var engine = window.Engine.createEngine(data);
   var TOTAL = data.quotes.length; // "Create Book" is enabled once every citation has been selected
   // Subtitle on the printed book's cover
@@ -47,31 +54,7 @@
     $('bottombar').hidden = id === 'book';
     // On the start screen (intro, Explore, start words) the title is not a link
     $('home').disabled = id === 'start';
-    // On the book preview the title and the About icon are hidden; hovering their area shows
-    // them. While reading they stay visible.
-    document.body.classList.toggle('reading-flow', id === 'book');
-    hideTopbar();
-  }
-
-  /**
-   * Touch screens have no hover: on the book preview, the first tap on the hidden title or About icon
-   * only reveals it (for a few seconds); a second tap uses it.
-   */
-  var revealTimer = null;
-  var lastPointer = 'mouse';
-  function hideTopbar() {
-    clearTimeout(revealTimer);
-    ['home', 'about-toggle'].forEach(function (id) {
-      $(id).classList.remove('revealed');
-    });
-  }
-  function revealedByTap(target) {
-    if (lastPointer !== 'touch' || !document.body.classList.contains('reading-flow')) return true;
-    if (target.classList.contains('revealed') || aboutIsOpen()) return true;
-    hideTopbar();
-    target.classList.add('revealed');
-    revealTimer = setTimeout(hideTopbar, 3000);
-    return false;
+    // The title and the About icon are always visible
   }
 
   // ---------- Notes and bibliography (Chicago Manual of Style, notes and bibliography) ----------
@@ -89,7 +72,7 @@
    */
   function noteFor(entries, i) {
     var q = engine.quote(entries[i].id);
-    return [el('span', { class: 'note-n', text: i + 1 + '. ' })].concat(richText(q.note));
+    return [i + 1 + '. '].concat(richText(q.note));
   }
 
   /** Bibliography entries, alphabetical; every entry is complete (a repeated author is written in full). */
@@ -1065,13 +1048,9 @@
   });
   // The title goes straight back to the start words, without confirmation
   $('home').addEventListener('click', function () {
-    if (!revealedByTap($('home'))) return;
     if (aboutIsOpen()) setAbout(false);
     resetBook();
   });
-  document.addEventListener('pointerdown', function (ev) {
-    lastPointer = ev.pointerType || 'mouse';
-  }, true);
   $('trail').addEventListener('click', onKeywordChoice);
   $('trail').addEventListener('keydown', onKeywordChoice);
   if (window.ResizeObserver) new ResizeObserver(function () {
@@ -1100,7 +1079,7 @@
     });
   }
   $('about-toggle').addEventListener('click', function () {
-    if (revealedByTap($('about-toggle'))) toggleAbout();
+    toggleAbout();
   });
   // Clicking outside the panel also closes the About overlay
   $('about').addEventListener('click', function (ev) {

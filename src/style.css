@@ -151,9 +151,9 @@ button { font: inherit; color: inherit; }
   border: 0;
   background: none;
   cursor: pointer;
-  font-family: var(--serif); /* the citations' font: Cormorant Garamond, upright, in Bold */
+  font-family: var(--serif); /* the citations' font: Cormorant Garamond, upright, in Medium */
   font-style: normal;
-  font-weight: 700;
+  font-weight: 500;
   font-size: 36px;
   line-height: 44px;
   letter-spacing: 0;
@@ -195,20 +195,9 @@ button { font: inherit; color: inherit; }
 /* 80% whether About is open or closed; 100% on hover */
 .about-button:hover { color: var(--white); }
 
-/* On the book preview (not while reading), the title and the About icon fade out; hovering (or focusing) each one brings
- * it back. On touch screens the first tap reveals it (.revealed, see app.js). About stays visible
- * while it is open, so it can be closed. */
+/* The title and the About icon are always visible */
 .brand,
-.about-button { transition: opacity 0.3s ease, color 0.15s; }
-.reading-flow .brand,
-.reading-flow .about-button { opacity: 0; }
-.reading-flow .brand:hover,
-.reading-flow .brand:focus-visible,
-.reading-flow .brand.revealed,
-.reading-flow .about-button:hover,
-.reading-flow .about-button:focus-visible,
-.reading-flow .about-button.revealed,
-.reading-flow .about-button[aria-expanded="true"] { opacity: 1; }
+.about-button { transition: color 0.15s; }
 
 /* ---------- Bottom bar, centred: citation progress, then Create Book ---------- */
 
@@ -230,61 +219,81 @@ button { font: inherit; color: inherit; }
   line-height: 30px;
 }
 
-/* Progressive blur behind the counter (and Create Book): 200px tall from the bottom edge on
- * desktop (up to 16px above the counter's box on small screens), strongest at the bottom and fading to none at the top. Six layers, each
- * blurring a little more over a shorter, overlapping band from the bottom (soft masks), so the
- * blur grows gently, without visible steps. Only while the counter or Create Book is shown. */
-.bottombar-blur {
-  display: none;
+/* Progressive blur, so the commands stay readable over the text scrolling beneath them: strongest
+ * at the screen's edge (about 8px) and fading to none away from it. Six layers, each blurring a
+ * little more over a shorter, overlapping band from the edge (soft masks), so the blur grows
+ * gently, without visible steps. */
+.progressive-blur {
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 0;
-  height: 200px; /* on desktop: 200px from the bottom edge (small screens: see below) */
-  z-index: -1;
   pointer-events: none;
+}
+.progressive-blur span {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+}
+.progressive-blur span:nth-child(n + 7) { display: none; }
+.bottombar-blur span:nth-child(1),
+.top-blur span:nth-child(1) { -webkit-backdrop-filter: blur(0.5px); backdrop-filter: blur(0.5px); }
+.bottombar-blur span:nth-child(1) { -webkit-mask-image: linear-gradient(to top, #000 40%, transparent 100%); mask-image: linear-gradient(to top, #000 40%, transparent 100%); }
+.top-blur span:nth-child(1) { -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%); mask-image: linear-gradient(to bottom, #000 40%, transparent 100%); }
+.bottombar-blur span:nth-child(2),
+.top-blur span:nth-child(2) { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
+.bottombar-blur span:nth-child(2) { -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 85%); mask-image: linear-gradient(to top, #000 30%, transparent 85%); }
+.top-blur span:nth-child(2) { -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 85%); mask-image: linear-gradient(to bottom, #000 30%, transparent 85%); }
+.bottombar-blur span:nth-child(3),
+.top-blur span:nth-child(3) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.bottombar-blur span:nth-child(3) { -webkit-mask-image: linear-gradient(to top, #000 20%, transparent 68%); mask-image: linear-gradient(to top, #000 20%, transparent 68%); }
+.top-blur span:nth-child(3) { -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 68%); mask-image: linear-gradient(to bottom, #000 20%, transparent 68%); }
+.bottombar-blur span:nth-child(4),
+.top-blur span:nth-child(4) { -webkit-backdrop-filter: blur(3.5px); backdrop-filter: blur(3.5px); }
+.bottombar-blur span:nth-child(4) { -webkit-mask-image: linear-gradient(to top, #000 12%, transparent 52%); mask-image: linear-gradient(to top, #000 12%, transparent 52%); }
+.top-blur span:nth-child(4) { -webkit-mask-image: linear-gradient(to bottom, #000 12%, transparent 52%); mask-image: linear-gradient(to bottom, #000 12%, transparent 52%); }
+.bottombar-blur span:nth-child(5),
+.top-blur span:nth-child(5) { -webkit-backdrop-filter: blur(5.5px); backdrop-filter: blur(5.5px); }
+.bottombar-blur span:nth-child(5) { -webkit-mask-image: linear-gradient(to top, #000 6%, transparent 36%); mask-image: linear-gradient(to top, #000 6%, transparent 36%); }
+.top-blur span:nth-child(5) { -webkit-mask-image: linear-gradient(to bottom, #000 6%, transparent 36%); mask-image: linear-gradient(to bottom, #000 6%, transparent 36%); }
+.bottombar-blur span:nth-child(6),
+.top-blur span:nth-child(6) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+.bottombar-blur span:nth-child(6) { -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 22%); mask-image: linear-gradient(to top, #000 0%, transparent 22%); }
+.top-blur span:nth-child(6) { -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 22%); mask-image: linear-gradient(to bottom, #000 0%, transparent 22%); }
+
+/* Safari's engine (Safari on the Mac, every browser on iPhone and iPad; class set by app.js) does
+ * not blur behind a masked element, so there the blur is built from eight plain bands instead, all
+ * starting at the edge, each one shorter and blurring a little more, so the blurs add up towards
+ * the edge. */
+.banded-blur .bottombar-blur span { top: auto; }
+.banded-blur .top-blur span { bottom: auto; }
+.banded-blur .progressive-blur span:nth-child(1) { display: block; height: 100%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(0.75px); backdrop-filter: blur(0.75px); }
+.banded-blur .progressive-blur span:nth-child(2) { display: block; height: 85%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
+.banded-blur .progressive-blur span:nth-child(3) { display: block; height: 70%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(1.25px); backdrop-filter: blur(1.25px); }
+.banded-blur .progressive-blur span:nth-child(4) { display: block; height: 57%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); }
+.banded-blur .progressive-blur span:nth-child(5) { display: block; height: 45%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
+.banded-blur .progressive-blur span:nth-child(6) { display: block; height: 34%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px); }
+.banded-blur .progressive-blur span:nth-child(7) { display: block; height: 24%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(3.5px); backdrop-filter: blur(3.5px); }
+.banded-blur .progressive-blur span:nth-child(8) { display: block; height: 15%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+
+/* Behind the counter (and Create Book): 200px tall from the bottom edge on desktop (up to 16px
+ * above the counter's box on small screens). Only while the counter or Create Book is shown. */
+.bottombar-blur {
+  display: none;
+  bottom: 0;
+  height: 200px;
+  z-index: -1;
 }
 .bottombar:has(> .progress:not([hidden])) .bottombar-blur,
 .bottombar:has(> .create-book:not([hidden])) .bottombar-blur { display: block; }
-.bottombar-blur span {
-  position: absolute;
-  inset: 0;
-}
-.bottombar-blur span:nth-child(1) {
-  -webkit-backdrop-filter: blur(0.5px);
-  backdrop-filter: blur(0.5px);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 40%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 0%, #000 40%, transparent 100%);
-}
-.bottombar-blur span:nth-child(2) {
-  -webkit-backdrop-filter: blur(1px);
-  backdrop-filter: blur(1px);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 85%);
-  mask-image: linear-gradient(to top, #000 0%, #000 30%, transparent 85%);
-}
-.bottombar-blur span:nth-child(3) {
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 20%, transparent 68%);
-  mask-image: linear-gradient(to top, #000 0%, #000 20%, transparent 68%);
-}
-.bottombar-blur span:nth-child(4) {
-  -webkit-backdrop-filter: blur(3.5px);
-  backdrop-filter: blur(3.5px);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 12%, transparent 52%);
-  mask-image: linear-gradient(to top, #000 0%, #000 12%, transparent 52%);
-}
-.bottombar-blur span:nth-child(5) {
-  -webkit-backdrop-filter: blur(5.5px);
-  backdrop-filter: blur(5.5px);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 6%, transparent 36%);
-  mask-image: linear-gradient(to top, #000 0%, #000 6%, transparent 36%);
-}
-.bottombar-blur span:nth-child(6) {
-  -webkit-backdrop-filter: blur(8px);
-  backdrop-filter: blur(8px);
-  -webkit-mask-image: linear-gradient(to top, #000 0%, #000 0%, transparent 22%);
-  mask-image: linear-gradient(to top, #000 0%, #000 0%, transparent 22%);
+
+/* On the book preview, behind Back, Print and Refresh (and the title and About above them): 200px
+ * tall from the top edge on desktop (up to 16px below the commands on small screens) */
+.top-blur {
+  top: 0;
+  height: 200px;
+  z-index: 1;
 }
 
 /* Citation counter, centred in two lines, in the citations' font (Cormorant Garamond Italic):
@@ -389,10 +398,10 @@ button { font: inherit; color: inherit; }
   padding: 0;
   border: 0;
   background: none;
-  /* The citations' font: Cormorant Garamond Italic Bold, 32px */
+  /* The citations' font: Cormorant Garamond Medium Italic, 32px (the title's weight) */
   font-family: var(--serif);
   font-style: italic;
-  font-weight: 700;
+  font-weight: 500;
   font-size: 32px;
   line-height: 40px;
   white-space: nowrap;
@@ -498,7 +507,7 @@ button { font: inherit; color: inherit; }
 }
 .keyword.scattered-word {
   position: absolute;
-  opacity: 1;
+  opacity: 0.8; /* the start words at 80% (the effect runs on top, unchanged) */
   transition: --shimmer-grey 3s ease-in-out, -webkit-text-fill-color 0.5s ease, color 0.5s ease,
     opacity 1s ease var(--delay, 0s);
 }
@@ -742,22 +751,24 @@ button { font: inherit; color: inherit; }
   print-color-adjust: exact;
 }
 
-/* Page 1, cover (measured from the reference design): on black, in the citations' font, in the
- * lower part of the page, the block aligned left. The title in Cormorant Garamond Italic Bold
- * 36pt; the subtitle upright, SemiBold 22pt, on one line (119.1mm wide), ending where the notes
- * end, on the 23mm margin (187mm from the left edge), so the block starts 67.9mm from the left.
- * The subtitle's baseline sits 28mm above the bottom edge and 13.9mm (39.4pt) below the title's. */
+/* Page 1, cover (measured from the reference design): on black, in the citations' font, upright
+ * and in Medium, at the top of the page. The title "[Un]Titled" at 46pt, its baseline 40mm from
+ * the top edge, starting 24.6mm from the left; the subtitle at 23pt (half the title), on one
+ * line, its baseline 54.5mm from the top (14.5mm below the title's), starting 53.5mm from the
+ * left. Line heights of 1em: the baseline sits 0.819em below the top of each line. */
 .cover {
-  justify-content: flex-end;
+  justify-content: flex-start;
   align-items: flex-start;
-  padding: 0 8mm 25.5mm 67.9mm;
+  padding: 0;
   background: #000;
   color: #fff;
   font-family: var(--serif);
+  font-style: normal;
+  font-weight: 500;
   white-space: nowrap;
 }
-.cover-title { margin: 0; font-style: italic; font-weight: 700; font-size: 36pt; line-height: 44pt; }
-.cover-subtitle { margin: 7.8pt 0 0; font-style: normal; font-weight: 600; font-size: 22pt; line-height: 28pt; }
+.cover-title { margin: 26.71mm 0 0 24.6mm; font-size: 46pt; line-height: 1; }
+.cover-subtitle { margin: 5.22mm 0 0 53.5mm; font-size: 23pt; line-height: 1; }
 
 /* References: white on black, like the citation pages */
 .page-references {
@@ -813,15 +824,6 @@ button { font: inherit; color: inherit; }
    * capitals: in the citation's first line (29.5pt Cormorant, line-height 1.2) the capitals start
    * 8.55pt down, in the note's (10pt Roboto Condensed, 1.35) 3.1pt down */
   padding-top: 5.45pt;
-  /* Hanging indent: the number hangs in a 1.5em column ("25." fits), and every line of the note
-   * (the first after the number, and the following ones) starts at the same place */
-  padding-left: 1.5em;
-  text-indent: -1.5em;
-}
-.page-note .note-n {
-  display: inline-block;
-  width: 1.5em;
-  text-indent: 0;
 }
 
 /* References */
@@ -919,6 +921,7 @@ button { font: inherit; color: inherit; }
   .explore, .scattered-word { font-size: 30px; line-height: 33px; }
   .quotation p { font-size: 30px; line-height: 33px; }
   .create-book { font-size: 30px; margin-bottom: 57px; } /* on the count's baseline */
+  .top-blur { height: calc(13px + 44px + 16px); } /* the commands' box (top 13px, 44px tall) + 16px */
   .bottombar-blur { top: -4px; height: auto; } /* 16px above the counter's (or Create Book's) box: the bar has 12px of padding on top */
   .progress-count { font-size: 30px; line-height: 48px; }
   .action-word { font-size: 24px; line-height: 30px; }
@@ -940,6 +943,7 @@ button { font: inherit; color: inherit; }
  * spare: it moves just below the top bar, still centred, with the same spacing. */
 @media (max-width: 600px) {
   .actions { top: var(--topbar-height); height: 40px; }
+  .top-blur { height: calc(var(--topbar-height) + 40px + 16px); } /* commands below the top bar + 16px */
   .book-preview { padding-top: calc(var(--topbar-height) + 40px + 24px); }
 }
 
