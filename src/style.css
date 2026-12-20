@@ -914,6 +914,9 @@ button { font: inherit; color: inherit; }
 .about p + p { margin-top: 16px; }
 /* Text and references sit 16px in from the headings, so the hierarchy reads at a glance */
 .about p { padding-left: 16px; }
+/* "download" (the printed book, assets/Untitled.pdf): the text's own colour, underlined; white on hover */
+.about-download { color: inherit; text-decoration: underline; text-underline-offset: 2px; transition: color 0.15s; }
+.about-download:hover { color: var(--white); }
 /* Rights statement, right after the References heading: 24px above the list */
 .about .about-rights { margin: 0 0 24px; }
 .about-references {
