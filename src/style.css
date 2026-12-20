@@ -220,9 +220,11 @@ button { font: inherit; color: inherit; }
 }
 
 /* Progressive blur, so the commands stay readable over the text scrolling beneath them: strongest
- * at the screen's edge (about 8px) and fading to none away from it. Six layers, each blurring a
- * little more over a shorter, overlapping band from the edge (soft masks), so the blur grows
- * gently, without visible steps. */
+ * at the screen's edge (8px) and fading evenly to none at the far end. Six stacked layers, all
+ * starting at the edge, each reaching a sixth less far and fading out softly over its last sixth
+ * (masks). Stacked, their blurs add up (the square root of the sum of their squares), and each
+ * layer is chosen so that the total grows with the square of the distance from the far end: very
+ * slowly where the blur begins (so it has no visible start) and faster near the edge, up to 8px. */
 .progressive-blur {
   position: absolute;
   left: 0;
@@ -235,47 +237,53 @@ button { font: inherit; color: inherit; }
   right: 0;
   top: 0;
   bottom: 0;
+  /* Hidden while there is no text beneath the blur (class set by app.js). The fade is on each
+   * layer, not on the container: a container below full opacity would cut its layers off from
+   * what is behind it, and the blur would vanish while fading */
+  opacity: 0;
+  transition: opacity 0.25s ease;
 }
-.progressive-blur span:nth-child(n + 7) { display: none; }
-.bottombar-blur span:nth-child(1),
-.top-blur span:nth-child(1) { -webkit-backdrop-filter: blur(0.5px); backdrop-filter: blur(0.5px); }
-.bottombar-blur span:nth-child(1) { -webkit-mask-image: linear-gradient(to top, #000 40%, transparent 100%); mask-image: linear-gradient(to top, #000 40%, transparent 100%); }
-.top-blur span:nth-child(1) { -webkit-mask-image: linear-gradient(to bottom, #000 40%, transparent 100%); mask-image: linear-gradient(to bottom, #000 40%, transparent 100%); }
-.bottombar-blur span:nth-child(2),
-.top-blur span:nth-child(2) { -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
-.bottombar-blur span:nth-child(2) { -webkit-mask-image: linear-gradient(to top, #000 30%, transparent 85%); mask-image: linear-gradient(to top, #000 30%, transparent 85%); }
-.top-blur span:nth-child(2) { -webkit-mask-image: linear-gradient(to bottom, #000 30%, transparent 85%); mask-image: linear-gradient(to bottom, #000 30%, transparent 85%); }
-.bottombar-blur span:nth-child(3),
-.top-blur span:nth-child(3) { -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
-.bottombar-blur span:nth-child(3) { -webkit-mask-image: linear-gradient(to top, #000 20%, transparent 68%); mask-image: linear-gradient(to top, #000 20%, transparent 68%); }
-.top-blur span:nth-child(3) { -webkit-mask-image: linear-gradient(to bottom, #000 20%, transparent 68%); mask-image: linear-gradient(to bottom, #000 20%, transparent 68%); }
-.bottombar-blur span:nth-child(4),
-.top-blur span:nth-child(4) { -webkit-backdrop-filter: blur(3.5px); backdrop-filter: blur(3.5px); }
-.bottombar-blur span:nth-child(4) { -webkit-mask-image: linear-gradient(to top, #000 12%, transparent 52%); mask-image: linear-gradient(to top, #000 12%, transparent 52%); }
-.top-blur span:nth-child(4) { -webkit-mask-image: linear-gradient(to bottom, #000 12%, transparent 52%); mask-image: linear-gradient(to bottom, #000 12%, transparent 52%); }
-.bottombar-blur span:nth-child(5),
-.top-blur span:nth-child(5) { -webkit-backdrop-filter: blur(5.5px); backdrop-filter: blur(5.5px); }
-.bottombar-blur span:nth-child(5) { -webkit-mask-image: linear-gradient(to top, #000 6%, transparent 36%); mask-image: linear-gradient(to top, #000 6%, transparent 36%); }
-.top-blur span:nth-child(5) { -webkit-mask-image: linear-gradient(to bottom, #000 6%, transparent 36%); mask-image: linear-gradient(to bottom, #000 6%, transparent 36%); }
-.bottombar-blur span:nth-child(6),
-.top-blur span:nth-child(6) { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-.bottombar-blur span:nth-child(6) { -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 22%); mask-image: linear-gradient(to top, #000 0%, transparent 22%); }
-.top-blur span:nth-child(6) { -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 22%); mask-image: linear-gradient(to bottom, #000 0%, transparent 22%); }
+.progressive-blur.is-shown span { opacity: 1; }
+.progressive-blur span:nth-child(n + 7) { display: none; } /* only six masked layers */
+.progressive-blur span:nth-child(1) { -webkit-backdrop-filter: blur(0.22px); backdrop-filter: blur(0.22px); }
+.bottombar-blur span:nth-child(1) { -webkit-mask-image: linear-gradient(to top, #000 83.3%, transparent 100.0%); mask-image: linear-gradient(to top, #000 83.3%, transparent 100.0%); }
+.top-blur span:nth-child(1) { -webkit-mask-image: linear-gradient(to bottom, #000 83.3%, transparent 100.0%); mask-image: linear-gradient(to bottom, #000 83.3%, transparent 100.0%); }
+.progressive-blur span:nth-child(2) { -webkit-backdrop-filter: blur(0.86px); backdrop-filter: blur(0.86px); }
+.bottombar-blur span:nth-child(2) { -webkit-mask-image: linear-gradient(to top, #000 66.7%, transparent 83.3%); mask-image: linear-gradient(to top, #000 66.7%, transparent 83.3%); }
+.top-blur span:nth-child(2) { -webkit-mask-image: linear-gradient(to bottom, #000 66.7%, transparent 83.3%); mask-image: linear-gradient(to bottom, #000 66.7%, transparent 83.3%); }
+.progressive-blur span:nth-child(3) { -webkit-backdrop-filter: blur(1.79px); backdrop-filter: blur(1.79px); }
+.bottombar-blur span:nth-child(3) { -webkit-mask-image: linear-gradient(to top, #000 50.0%, transparent 66.7%); mask-image: linear-gradient(to top, #000 50.0%, transparent 66.7%); }
+.top-blur span:nth-child(3) { -webkit-mask-image: linear-gradient(to bottom, #000 50.0%, transparent 66.7%); mask-image: linear-gradient(to bottom, #000 50.0%, transparent 66.7%); }
+.progressive-blur span:nth-child(4) { -webkit-backdrop-filter: blur(2.94px); backdrop-filter: blur(2.94px); }
+.bottombar-blur span:nth-child(4) { -webkit-mask-image: linear-gradient(to top, #000 33.3%, transparent 50.0%); mask-image: linear-gradient(to top, #000 33.3%, transparent 50.0%); }
+.top-blur span:nth-child(4) { -webkit-mask-image: linear-gradient(to bottom, #000 33.3%, transparent 50.0%); mask-image: linear-gradient(to bottom, #000 33.3%, transparent 50.0%); }
+.progressive-blur span:nth-child(5) { -webkit-backdrop-filter: blur(4.27px); backdrop-filter: blur(4.27px); }
+.bottombar-blur span:nth-child(5) { -webkit-mask-image: linear-gradient(to top, #000 16.7%, transparent 33.3%); mask-image: linear-gradient(to top, #000 16.7%, transparent 33.3%); }
+.top-blur span:nth-child(5) { -webkit-mask-image: linear-gradient(to bottom, #000 16.7%, transparent 33.3%); mask-image: linear-gradient(to bottom, #000 16.7%, transparent 33.3%); }
+.progressive-blur span:nth-child(6) { -webkit-backdrop-filter: blur(5.76px); backdrop-filter: blur(5.76px); }
+.bottombar-blur span:nth-child(6) { -webkit-mask-image: linear-gradient(to top, #000 0.0%, transparent 16.7%); mask-image: linear-gradient(to top, #000 0.0%, transparent 16.7%); }
+.top-blur span:nth-child(6) { -webkit-mask-image: linear-gradient(to bottom, #000 0.0%, transparent 16.7%); mask-image: linear-gradient(to bottom, #000 0.0%, transparent 16.7%); }
 
 /* Safari's engine (Safari on the Mac, every browser on iPhone and iPad; class set by app.js) does
- * not blur behind a masked element, so there the blur is built from eight plain bands instead, all
- * starting at the edge, each one shorter and blurring a little more, so the blurs add up towards
- * the edge. */
+ * not blur behind a masked element, so there the blur is built from 12 plain layers instead, all
+ * starting at the edge, each one 8.33% shorter than the last. Stacked, their blurs add up (the
+ * square root of the sum of their squares), and each layer is chosen so that the total grows with
+ * the square of the distance from the far end: from none, in steps of a few hundredths of a pixel
+ * where the blur begins (no visible start), to 8px at the edge, where a step no longer shows. */
 .banded-blur .bottombar-blur span { top: auto; }
 .banded-blur .top-blur span { bottom: auto; }
-.banded-blur .progressive-blur span:nth-child(1) { display: block; height: 100%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(0.75px); backdrop-filter: blur(0.75px); }
-.banded-blur .progressive-blur span:nth-child(2) { display: block; height: 85%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(1px); backdrop-filter: blur(1px); }
-.banded-blur .progressive-blur span:nth-child(3) { display: block; height: 70%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(1.25px); backdrop-filter: blur(1.25px); }
-.banded-blur .progressive-blur span:nth-child(4) { display: block; height: 57%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); }
-.banded-blur .progressive-blur span:nth-child(5) { display: block; height: 45%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px); }
-.banded-blur .progressive-blur span:nth-child(6) { display: block; height: 34%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(2.5px); backdrop-filter: blur(2.5px); }
-.banded-blur .progressive-blur span:nth-child(7) { display: block; height: 24%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(3.5px); backdrop-filter: blur(3.5px); }
-.banded-blur .progressive-blur span:nth-child(8) { display: block; height: 15%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px); }
+.banded-blur .progressive-blur span:nth-child(1) { display: block; height: 100.00%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(0.06px); backdrop-filter: blur(0.06px); }
+.banded-blur .progressive-blur span:nth-child(2) { display: block; height: 91.67%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(0.22px); backdrop-filter: blur(0.22px); }
+.banded-blur .progressive-blur span:nth-child(3) { display: block; height: 83.33%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(0.45px); backdrop-filter: blur(0.45px); }
+.banded-blur .progressive-blur span:nth-child(4) { display: block; height: 75.00%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(0.73px); backdrop-filter: blur(0.73px); }
+.banded-blur .progressive-blur span:nth-child(5) { display: block; height: 66.67%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(1.07px); backdrop-filter: blur(1.07px); }
+.banded-blur .progressive-blur span:nth-child(6) { display: block; height: 58.33%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(1.44px); backdrop-filter: blur(1.44px); }
+.banded-blur .progressive-blur span:nth-child(7) { display: block; height: 50.00%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(1.85px); backdrop-filter: blur(1.85px); }
+.banded-blur .progressive-blur span:nth-child(8) { display: block; height: 41.67%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(2.29px); backdrop-filter: blur(2.29px); }
+.banded-blur .progressive-blur span:nth-child(9) { display: block; height: 33.33%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(2.76px); backdrop-filter: blur(2.76px); }
+.banded-blur .progressive-blur span:nth-child(10) { display: block; height: 25.00%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(3.26px); backdrop-filter: blur(3.26px); }
+.banded-blur .progressive-blur span:nth-child(11) { display: block; height: 16.67%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(3.78px); backdrop-filter: blur(3.78px); }
+.banded-blur .progressive-blur span:nth-child(12) { display: block; height: 8.33%; -webkit-mask-image: none; mask-image: none; -webkit-backdrop-filter: blur(4.34px); backdrop-filter: blur(4.34px); }
 
 /* Behind the counter (and Create Book): 200px tall from the bottom edge on desktop (up to 16px
  * above the counter's box on small screens). Only while the counter or Create Book is shown. */
@@ -874,7 +882,9 @@ button { font: inherit; color: inherit; }
   font-family: var(--serif);
   font-size: 16px; /* the content: 16/22 */
   line-height: 22px;
-  animation: slide-in 0.35s ease both;
+  /* backwards, not both: once it has slid in, no transform is left on the panel. A transform
+   * that stays would make the panel a layer of its own, beneath the blur, and "About" would blur too */
+  animation: slide-in 0.35s ease backwards;
 }
 .about-panel:focus { outline: none; }
 /* Progressive blur at the top of the panel, behind the title and the About icon, so they stay
@@ -967,6 +977,8 @@ button { font: inherit; color: inherit; }
 /* ---------- Print: A4 book ---------- */
 
 #book-print { display: none; }
+/* While the PDF is made (src/pdf.js), the book is laid out at full size, out of sight, to be measured */
+#book-print.measuring { display: block; position: absolute; left: -10000px; top: 0; }
 
 /* A4 (210 × 297 mm) in whole pixels: browsers round the sheet to whole units, and a sheet even a
  * fraction larger than the page leaves thin white strips at the edges. */

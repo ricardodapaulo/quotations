@@ -55,6 +55,47 @@
     // On the start screen (intro, Explore, start words) the title is not a link
     $('home').disabled = id === 'start';
     // The title and the About icon are always visible
+    updateBlurs();
+  }
+
+  // ---------- Progressive blurs: only while there is text beneath them ----------
+
+  /**
+   * Each blur shows only while some of the text of the area it covers lies beneath it (a citation
+   * or note passing under the top bar or the counter, a book page under Back, Print and Refresh,
+   * the About text under its title): with nothing beneath it there is nothing to blur, so the same
+   * rule works at any screen size. The blurs at the top also wait for a scroll: before it, the
+   * text is where it was laid out, clear of the commands, and is never blurred.
+   * Checked on scroll, on resize and when the content changes.
+   */
+  var BLURS = [
+    { blur: '.reading-blur', items: '#trail > li > *', scroller: '#trail-scroll' },
+    { blur: '.bottombar-blur', items: '#trail > li > *' },
+    { blur: '#book > .top-blur', items: '#book-preview .page', scroller: '#book-preview' },
+    { blur: '.about-blur', items: '.about-panel > :not(h2)', scroller: '.about-panel' } // "About" sits above its blur
+  ];
+  var blurFrame = 0;
+  function updateBlurs() {
+    if (blurFrame) return;
+    blurFrame = requestAnimationFrame(function () {
+      blurFrame = 0;
+      BLURS.forEach(function (b) {
+        var blur = document.querySelector(b.blur);
+        if (!blur) return;
+        var area = blur.getBoundingClientRect();
+        var beneath = false;
+        var scroller = b.scroller && document.querySelector(b.scroller);
+        if (area.height > 0 && !(scroller && scroller.scrollTop <= 0)) {
+          var items = document.querySelectorAll(b.items);
+          for (var i = 0; i < items.length && !beneath; i++) {
+            var r = items[i].getBoundingClientRect();
+            beneath = r.height > 0 && r.top < area.bottom && r.bottom > area.top &&
+              r.left < area.right && r.right > area.left;
+          }
+        }
+        blur.classList.toggle('is-shown', beneath);
+      });
+    });
   }
 
   // ---------- Notes and bibliography (Chicago Manual of Style, notes and bibliography) ----------
@@ -994,9 +1035,44 @@
     buildBook($('book-print'));
   }
 
+  /**
+   * Print: the book is written into a real A4 PDF (src/pdf.js), the same on every device, and opened
+   * in a new tab, where it can be printed or saved (the browser's print dialog opens by itself
+   * where the PDF viewer allows it). The tab is opened at once, while the click still counts, so no
+   * pop-up blocker stops it; if it cannot be opened, the PDF is downloaded instead. Should the PDF
+   * fail, the page is printed as before (print styles).
+   */
+  var printing = false;
   function print() {
+    if (printing) return;
     preparePrint();
-    window.print();
+    if (!window.UntitledPDF || !window.Promise || !window.fetch) return window.print();
+    printing = true;
+    var button = $('print');
+    button.textContent = 'Preparing';
+    button.setAttribute('aria-busy', 'true');
+    var tab = window.open('', '_blank');
+    if (tab) {
+      try {
+        tab.document.write('<!DOCTYPE html><title>[Un]Titled</title><body style="margin:0;background:#0e0e0e;' +
+          'color:rgba(255,255,255,.8);font:italic 500 24px/1.4 \'Cormorant Garamond\',serif;display:flex;' +
+          'align-items:center;justify-content:center;height:100vh">Preparing your book…</body>');
+        tab.document.close();
+      } catch (e) { /* the tab stays blank until the PDF arrives */ }
+    }
+    window.UntitledPDF.make($('book-print')).then(function (pdf) {
+      pdf.autoPrint();
+      var url = URL.createObjectURL(pdf.output('blob'));
+      if (tab && !tab.closed) tab.location.href = url;
+      else pdf.save('Untitled.pdf');
+    }).catch(function () {
+      if (tab && !tab.closed) tab.close();
+      window.print();
+    }).then(function () {
+      printing = false;
+      button.textContent = 'Print';
+      button.removeAttribute('aria-busy');
+    });
   }
 
 
@@ -1024,6 +1100,7 @@
       if (open) $(id).setAttribute('inert', '');
       else $(id).removeAttribute('inert');
     });
+    updateBlurs();
     if (open) {
       var panel = $('about').querySelector('.about-panel');
       panel.scrollTop = 0;
@@ -1053,10 +1130,20 @@
   });
   $('trail').addEventListener('click', onKeywordChoice);
   $('trail').addEventListener('keydown', onKeywordChoice);
-  if (window.ResizeObserver) new ResizeObserver(function () {
-    drawTrailLine();
-  }).observe($('trail'));
+  if (window.ResizeObserver) {
+    new ResizeObserver(function () {
+      drawTrailLine();
+    }).observe($('trail'));
+    // Citations added, pages built, the About text laid out: the blurs check what is beneath them
+    var blurWatch = new ResizeObserver(updateBlurs);
+    blurWatch.observe($('trail'));
+    blurWatch.observe($('book-preview'));
+    blurWatch.observe($('about').querySelector('.about-panel'));
+  }
+  // Any scroll (the citations, the book preview, the About panel) moves text under the blurs
+  document.addEventListener('scroll', updateBlurs, { capture: true, passive: true });
   window.addEventListener('resize', function () {
+    updateBlurs();
     drawTrailLine();
     clearTimeout(resizeTimer);
     resizeTimer = setTimeout(scatterWords, 150);
@@ -1076,6 +1163,7 @@
     document.fonts.ready.then(function () {
       scatterWords();
       drawTrailLine();
+      updateBlurs();
     });
   }
   $('about-toggle').addEventListener('click', function () {
