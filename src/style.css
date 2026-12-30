@@ -937,6 +937,8 @@ button { font: inherit; color: inherit; }
   color: rgba(255, 255, 255, 0.8); /* 80%, as the rest */
 }
 .about-credits span { display: block; }
+/* "An academic project developed by:", then one empty line (20px, a line of the credits) before the name */
+.about-credits .credits-lead { margin-bottom: 20px; }
 
 @keyframes fade-in {
   from { opacity: 0; }

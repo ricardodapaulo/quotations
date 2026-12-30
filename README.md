@@ -90,7 +90,7 @@ Chicago Manual of Style, 17th edition (notes and bibliography), without web addr
 - Opened by the quotation mark, on the right side, full height (full width on small screens). Escape or a click outside the panel also closes it.
 - "About": Cormorant Garamond Bold Italic 32/40, 80%, on the line of the quotation mark, 32px above the text. It is fixed: only the content scrolls, passing up behind "About" and the quotation mark to the top edge (no background box), with the same progressive blur as over the citations (from the top edge to 16px below the top bar), shown only while text lies beneath it; "About" stays sharp above it. On small screens, where the panel covers the whole width, "About" takes the place of the site name, which is hidden while the panel is open.
 - Text: Roboto Regular 16/22, 80%, 16px in from the headings. The last paragraph ends with "The book is also available for download.": "download" is underlined and downloads the printed book (assets/Untitled.pdf, saved as "[Un]Titled.pdf").
-- Student and academic details: Roboto Regular 16/20, 80%, 32px below the text.
+- Student and academic details: Roboto Regular 16/20, 80%, 32px below the text: "An academic project developed by:", an empty line, then the name, the course units, the master's and "Faculty of Fine Arts, University of Lisbon, 2026/27".
 - "References": Cormorant Garamond Bold 24/32, upright and smaller than "About", 80%. Below it the rights statement ("All citations included in this project…") and the references, both Roboto Regular 16/22 at 80%; each reference with a Chicago hanging indent of 2em, italic only where the style requires it.
 
 ### Small screens (up to 720px)
